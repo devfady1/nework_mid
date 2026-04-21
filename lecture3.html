@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NET 445 - المحاضرة الثالثة: TCP بالتفصيل</title>
+    <meta name="description" content="شرح شامل لبروتوكول TCP - Segments, Handshake, Flow Control, Congestion Control">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<section class="hero">
+    <div class="particles">
+        <div class="particle" style="left:15%;top:25%"></div>
+        <div class="particle"></div><div class="particle"></div>
+        <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+    </div>
+    <div class="hero-content">
+        <div class="hero-badge">NET 445 — Internet Programming</div>
+        <h1>المحاضرة الثالثة: TCP بالتفصيل</h1>
+        <p>بنية الـ Segment، أرقام التسلسل، الـ 3-Way Handshake، التحكم في التدفق والازدحام</p>
+    </div>
+</section>
+
+<nav class="nav-bar">
+    <a href="lecture1.html">📘 محاضرة 1&2</a>
+    <a href="#sec1">📦 TCP Segment</a>
+    <a href="#sec2">🔢 Seq & ACK</a>
+    <a href="#sec3">🔄 Retransmission</a>
+    <a href="#sec4">🤝 3-Way Handshake</a>
+    <a href="#sec5">🚰 Flow Control</a>
+    <a href="#sec6">🚦 Congestion Control</a>
+    <a href="#sec7">📊 Throughput & Fairness</a>
+</nav>
+
+<div class="container">
+
+<!-- ===== القسم 1: TCP Overview & Segment ===== -->
+<section class="section visible" id="sec1">
+    <div class="section-header">
+        <div class="section-number blue">01</div>
+        <h2>نظرة عامة على TCP وبنية الـ Segment <span class="en">TCP Overview & Segment Structure</span></h2>
+    </div>
+
+    <div class="card blue-accent">
+        <h3>🔗 خصائص TCP الأساسية</h3>
+        <ul>
+            <li><span class="term">Point-to-Point</span>: مرسل واحد ومستقبل واحد بس — مفيش Multicast</li>
+            <li><span class="term green">Reliable, In-order Byte Stream</span>: البيانات بتوصل بالترتيب ومن غير أخطاء</li>
+            <li><span class="term purple">Full Duplex</span>: الاتجاهين في نفس الوقت — بيبعت ويستقبل على نفس الاتصال</li>
+            <li><span class="term cyan">Connection-oriented</span>: لازم يعمل <span class="term">Handshake</span> الأول قبل نقل البيانات</li>
+            <li><span class="term orange">Pipelined</span>: مش بيستنى ACK لكل Segment — بيبعت كذا واحد وراء بعض</li>
+            <li><span class="term pink">Flow & Congestion Controlled</span>: المرسل مش هيغرق المستقبل ولا الشبكة</li>
+            <li><span class="term">MSS</span> — Maximum Segment Size: أقصى حجم للبيانات في Segment واحد</li>
+        </ul>
+    </div>
+
+    <div class="card purple-accent">
+        <h3>📦 بنية TCP Segment Header</h3>
+        <p>كل Segment فيه Header بيحتوي على معلومات مهمة للتحكم في الاتصال:</p>
+        <table class="compare-table">
+            <thead><tr><th>الحقل</th><th>الحجم</th><th>الوظيفة</th></tr></thead>
+            <tbody>
+                <tr><td>Source Port</td><td>16 bit</td><td>بورت المرسل</td></tr>
+                <tr><td>Dest Port</td><td>16 bit</td><td>بورت المستقبل</td></tr>
+                <tr><td>Sequence Number</td><td>32 bit</td><td>رقم أول بايت في البيانات</td></tr>
+                <tr><td>ACK Number</td><td>32 bit</td><td>رقم البايت المتوقع التالي</td></tr>
+                <tr><td>Flags (SYN,ACK,FIN,RST)</td><td>6 bit</td><td>أعلام التحكم في الاتصال</td></tr>
+                <tr><td>Receive Window (rwnd)</td><td>16 bit</td><td>حجم البفر المتاح عند المستقبل</td></tr>
+                <tr><td>Checksum</td><td>16 bit</td><td>للتحقق من صحة البيانات</td></tr>
+            </tbody>
+        </table>
+
+        <div class="info-box">
+            <div class="label">🔑 ملاحظة مهمة:</div>
+            <p>الـ Sequence Number بيعد <strong>بالبايتات مش بالـ Segments!</strong> يعني لو بعتنا 100 بايت وبعدها 200 بايت، الـ Seq Number الأول هيكون مثلاً 0 والتاني 100.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ===== القسم 2: Sequence Numbers & ACKs ===== -->
+<section class="section visible" id="sec2">
+    <div class="section-header">
+        <div class="section-number purple">02</div>
+        <h2>أرقام التسلسل والإقرار <span class="en">Sequence Numbers & ACKs</span></h2>
+    </div>
+
+    <div class="card cyan-accent">
+        <h3>🔢 إزاي الـ Sequence Numbers بتشتغل؟</h3>
+        <ul>
+            <li><span class="term">Sequence Number</span>: رقم <strong>أول بايت</strong> في البيانات اللي في الـ Segment ده</li>
+            <li><span class="term purple">ACK Number</span>: رقم <strong>البايت اللي أنا مستنيه</strong> من الطرف التاني (يعني كل اللي قبله وصل)</li>
+            <li>TCP بيستخدم <span class="term green">Cumulative ACK</span> — يعني الـ ACK بيأكد كل البايتات <strong>لحد</strong> الرقم ده</li>
+        </ul>
+    </div>
+
+    <div class="card green-accent">
+        <h3>📝 مثال عملي — Telnet</h3>
+        <p>تخيل Host A بيبعت حرف 'C' لـ Host B:</p>
+        <div class="code-block">
+            <div class="code-header"><span>TCP Sequence Example</span><span><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></span></div>
+            <pre><span class="cmt">Host A → Host B:</span>  Seq=<span class="num">42</span>, ACK=<span class="num">79</span>, data=<span class="str">'C'</span>
+    <span class="cmt">↳ أنا ببعت البايت رقم 42، ومستني منك البايت 79</span>
+
+<span class="cmt">Host B → Host A:</span>  Seq=<span class="num">79</span>, ACK=<span class="num">43</span>, data=<span class="str">'C'</span>
+    <span class="cmt">↳ أنا ببعت البايت 79، واستلمت كل حاجة لحد 42</span>
+    <span class="cmt">↳ ومستني منك البايت 43 (echo back)</span>
+
+<span class="cmt">Host A → Host B:</span>  Seq=<span class="num">43</span>, ACK=<span class="num">80</span>
+    <span class="cmt">↳ تمام استلمت لحد 79، مستني 80</span></pre>
+        </div>
+        <div class="info-box success">
+            <div class="label">💡 ليه ACK = 43 مش 42؟</div>
+            <p>لأن الـ ACK بيقول "أنا استلمت كل حاجة لحد كده و<strong>مستني اللي بعده</strong>". بعتنا بايت واحد (Seq=42)، فالمستقبل مستني البايت 43.</p>
+        </div>
+    </div>
+
+    <div class="card orange-accent">
+        <h3>📊 مساحة أرقام التسلسل عند المرسل</h3>
+        <p>المرسل بيقسم الأرقام لأربع مناطق:</p>
+        <ul>
+            <li><span class="term green">Sent & ACKed</span> — اتبعتت واتأكدت ✅ خلاص</li>
+            <li><span class="term orange">Sent, Not Yet ACKed (In-flight)</span> — اتبعتت بس لسه مجاش ACK ⏳</li>
+            <li><span class="term">Usable, Not Yet Sent</span> — ممكن نبعتها 📤</li>
+            <li><span class="term pink">Not Usable</span> — مينفعش نبعتها دلوقتي (خارج النافذة) 🚫</li>
+        </ul>
+    </div>
+</section>
+
+<!-- ===== القسم 3: Retransmission ===== -->
+<section class="section visible" id="sec3">
+    <div class="section-header">
+        <div class="section-number cyan">03</div>
+        <h2>إعادة الإرسال <span class="en">TCP Retransmission & Fast Retransmit</span></h2>
+    </div>
+
+    <div class="card blue-accent">
+        <h3>🔄 أحداث المرسل — TCP Sender Events</h3>
+        <div class="grid-2">
+            <div class="mini-card">
+                <h4>📤 لما يجيله بيانات من التطبيق</h4>
+                <ul>
+                    <li>بيعمل Segment ويحط Seq Number</li>
+                    <li>بيشغل <span class="term orange">Timer</span> لو مكانش شغال</li>
+                    <li>الـ Timer للـ Segment <strong>الأقدم</strong> اللي لسه مجالوش ACK</li>
+                </ul>
+            </div>
+            <div class="mini-card">
+                <h4>⏰ لما الـ Timeout يحصل</h4>
+                <ul>
+                    <li>بيبعت تاني الـ Segment اللي سبب الـ Timeout</li>
+                    <li>بيرجع يشغل الـ Timer من الأول</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="card green-accent">
+        <h3>📋 سيناريوهات إعادة الإرسال</h3>
+        <div class="grid-2">
+            <div class="mini-card">
+                <h4>❌ Lost ACK Scenario</h4>
+                <p>A يبعت Seq=92 (8 bytes) → B يبعت ACK=100 → <strong>الـ ACK يتوه!</strong> → A الـ Timer يخلص → A يبعت Seq=92 تاني → B يبعت ACK=100 تاني</p>
+            </div>
+            <div class="mini-card">
+                <h4>⏰ Premature Timeout</h4>
+                <p>A يبعت Seq=92 و Seq=100 → الـ Timer يخلص <strong>قبل</strong> ما الـ ACK يوصل → A يبعت Seq=92 تاني → لما ACK=120 يوصل (cumulative)، كل حاجة تتأكد</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card pink-accent">
+        <h3>⚡ Fast Retransmit — إعادة إرسال سريعة</h3>
+        <ul>
+            <li>مشكلة الـ Timeout: الفترة بتكون <strong>طويلة</strong> — بنستنى كتير قبل ما نبعت تاني</li>
+            <li>الحل: <span class="term pink">Triple Duplicate ACKs</span> — لو المرسل استلم <strong>3 ACKs متكررين</strong> لنفس الرقم</li>
+            <li>ده معناه إن الـ Segment اللي بعد الرقم ده <strong>اتوه على الأرجح</strong></li>
+            <li>فالمرسل بيبعته <strong>فوراً</strong> من غير ما يستنى الـ Timeout</li>
+        </ul>
+        <div class="code-block">
+            <div class="code-header"><span>Fast Retransmit Example</span><span><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></span></div>
+            <pre><span class="cmt">A → B:</span> Seq=<span class="num">92</span>  (8 bytes)    ✅ وصل
+<span class="cmt">A → B:</span> Seq=<span class="num">100</span> (20 bytes)   ❌ اتوه!
+<span class="cmt">A → B:</span> Seq=<span class="num">120</span> ...          ✅ وصل
+<span class="cmt">A → B:</span> Seq=<span class="num">140</span> ...          ✅ وصل
+
+<span class="cmt">B → A:</span> ACK=<span class="num">100</span>  <span class="str">← أول مرة</span>
+<span class="cmt">B → A:</span> ACK=<span class="num">100</span>  <span class="str">← تاني (duplicate 1)</span>
+<span class="cmt">B → A:</span> ACK=<span class="num">100</span>  <span class="str">← تالت (duplicate 2)</span>
+<span class="cmt">B → A:</span> ACK=<span class="num">100</span>  <span class="str">← رابع (duplicate 3) → FAST RETRANSMIT!</span>
+
+<span class="cmt">A → B:</span> Seq=<span class="num">100</span> (20 bytes)   <span class="fn">🔄 إعادة إرسال فورية!</span></pre>
+        </div>
+    </div>
+</section>
+
+<!-- ===== القسم 4: 3-Way Handshake ===== -->
+<section class="section visible" id="sec4">
+    <div class="section-header">
+        <div class="section-number green">04</div>
+        <h2>المصافحة الثلاثية <span class="en">TCP 3-Way Handshake & Connection Close</span></h2>
+    </div>
+
+    <div class="card green-accent">
+        <h3>🤝 إزاي TCP بيفتح اتصال؟ — 3-Way Handshake</h3>
+        <p>قبل ما أي بيانات تتنقل، TCP لازم يعمل 3 خطوات:</p>
+        <div class="code-block">
+            <div class="code-header"><span>3-Way Handshake</span><span><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></span></div>
+            <pre><span class="cmt">  Client                          Server</span>
+  <span class="str">LISTEN</span>                           <span class="str">LISTEN</span>
+
+  <span class="cmt">──── Step 1: SYN ────────────────→</span>
+  <span class="fn">SYNbit=1, Seq=x</span>
+  <span class="cmt">"عايز أفتح اتصال، رقمي x"</span>
+  State: <span class="str">SYN_SENT</span>
+
+  <span class="cmt">←─── Step 2: SYN-ACK ────────────</span>
+                    <span class="fn">SYNbit=1, Seq=y, ACKbit=1, ACKnum=x+1</span>
+                    <span class="cmt">"ماشي، رقمي y، واستلمت رقمك"</span>
+                    State: <span class="str">SYN_RCVD</span>
+
+  <span class="cmt">──── Step 3: ACK ────────────────→</span>
+  <span class="fn">ACKbit=1, ACKnum=y+1</span>
+  <span class="cmt">"تمام استلمت رقمك"</span>
+  State: <span class="str">ESTABLISHED</span>              State: <span class="str">ESTABLISHED</span>
+  <span class="cmt">↳ ممكن يبعت بيانات مع الـ ACK ده!</span></pre>
+        </div>
+    </div>
+
+    <div class="card orange-accent">
+        <h3>👋 إزاي TCP بيقفل اتصال؟ — Connection Close</h3>
+        <ul>
+            <li>كل طرف بيقفل ناحيته بشكل <strong>مستقل</strong></li>
+            <li>بيبعت <span class="term pink">FIN bit = 1</span> عشان يقول "أنا خلصت إرسال"</li>
+            <li>الطرف التاني بيرد بـ <span class="term green">ACK</span></li>
+            <li>ولما هو كمان يخلص بيبعت <span class="term pink">FIN</span> ويستقبل <span class="term green">ACK</span></li>
+            <li>ممكن يحصل <span class="term">Simultaneous FIN</span> — الاتنين يبعتوا FIN في نفس الوقت</li>
+        </ul>
+    </div>
+</section>
+
+<!-- ===== القسم 5: Flow Control ===== -->
+<section class="section visible" id="sec5">
+    <div class="section-header">
+        <div class="section-number orange">05</div>
+        <h2>التحكم في التدفق <span class="en">TCP Flow Control</span></h2>
+    </div>
+
+    <div class="card orange-accent">
+        <h3>🚰 إيه هو Flow Control؟</h3>
+        <p><strong>المشكلة:</strong> التطبيق عند المستقبل ممكن يكون <strong>بطيء</strong> في قراءة البيانات من البفر. لو المرسل فضل يبعت بسرعة، البفر هيمتلي والبيانات هتضيع!</p>
+        <p><strong>الحل:</strong> المستقبل بيتحكم في المرسل — بيقوله "أنا عندي مساحة قد كده بس، متبعتش أكتر"</p>
+        <ul>
+            <li>المستقبل عنده <span class="term">RcvBuffer</span> — بفر لتخزين البيانات المستقبلة (افتراضي ~4096 bytes)</li>
+            <li>المستقبل بيحسب <span class="term green">rwnd</span> (Receive Window) = المساحة <strong>الفاضية</strong> في البفر</li>
+            <li>بيبعت قيمة <span class="term green">rwnd</span> في الـ TCP Header مع كل Segment</li>
+            <li>المرسل بيتأكد إن حجم البيانات "In-flight" <strong>أقل من</strong> الـ rwnd</li>
+        </ul>
+        <div class="info-box success">
+            <div class="label">💡 ببساطة:</div>
+            <p>المستقبل بيقول للمرسل: "عندي <span class="term green">rwnd</span> بايت فاضيين — متبعتليش أكتر من كده!" وده بيضمن إن البفر <strong>مش هيفيض أبداً</strong>.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ===== القسم 6: Congestion Control ===== -->
+<section class="section visible" id="sec6">
+    <div class="section-header">
+        <div class="section-number pink">06</div>
+        <h2>التحكم في الازدحام <span class="en">TCP Congestion Control</span></h2>
+    </div>
+
+    <div class="card pink-accent">
+        <h3>🚦 إيه الفرق بين Flow Control و Congestion Control؟</h3>
+        <div class="grid-2">
+            <div class="mini-card">
+                <h4>🚰 Flow Control</h4>
+                <p>المستقبل بيقول "أنا بطيء، هدي"<br>المشكلة: <strong>المستقبل</strong> مش قادر يلحق<br>الحل: <span class="term green">rwnd</span></p>
+            </div>
+            <div class="mini-card">
+                <h4>🚦 Congestion Control</h4>
+                <p>الشبكة نفسها مزحومة<br>المشكلة: <strong>الراوترات</strong> مش قادرة تلحق<br>الحل: <span class="term pink">cwnd</span></p>
+            </div>
+        </div>
+        <ul style="margin-top:1rem">
+            <li><span class="term">Congestion</span> = "مصادر كتير بتبعت بيانات كتير بسرعة عالية — الشبكة مش قادرة تستحمل"</li>
+            <li>النتيجة: حزم بتضيع (Buffer Overflow في الراوترات) + تأخير كبير</li>
+            <li>TCP بيتعامل مع ده عن طريق <span class="term pink">cwnd</span> — Congestion Window</li>
+        </ul>
+    </div>
+
+    <div class="card blue-accent">
+        <h3>📈 AIMD — Additive Increase, Multiplicative Decrease</h3>
+        <p>TCP بيستخدم استراتيجية ذكية عشان يحدد أقصى سرعة ممكنة من غير ما يسبب ازدحام:</p>
+        <ul>
+            <li><span class="term green">Additive Increase</span>: بيزود الـ <span class="term">cwnd</span> بـ <strong>1 MSS</strong> كل <span class="term">RTT</span> — زيادة تدريجية 📈</li>
+            <li><span class="term pink">Multiplicative Decrease</span>: لما يحصل <strong>Loss</strong> (حزمة ضاعت)، بيقلل الـ <span class="term">cwnd</span> <strong>للنص</strong> 📉</li>
+            <li>ده بيعمل شكل <span class="term orange">Sawtooth</span> (سِنّة المنشار) — بيزود تدريجي وبينزل فجأة</li>
+        </ul>
+        <div class="info-box">
+            <div class="label">🔑 الفكرة:</div>
+            <p>TCP بيفضل "يجرب" يزود السرعة تدريجياً لحد ما يحصل Loss — ساعتها بيعرف إنه وصل لحد الشبكة فبينزل للنص ويبدأ يزود تاني. زي واحد بيدوس بنزين تدريجي لحد ما العربية تزحلق — فبينزل السرعة ويرجع يزود!</p>
+        </div>
+    </div>
+
+    <div class="card green-accent">
+        <h3>🚀 Slow Start — البداية البطيئة (اللي مش بطيئة!)</h3>
+        <ul>
+            <li>في <strong>أول الاتصال</strong>، الـ <span class="term">cwnd = 1 MSS</span></li>
+            <li>بيتضاعف <span class="term green">كل RTT</span> — يعني الزيادة <strong>أُسّية (Exponential)</strong> مش خطية!</li>
+            <li>اسمها "بطيئة" بس <strong>البداية بس بطيئة — بعد كده بتطير!</strong></li>
+            <li>بتفضل تتضاعف لحد ما يحصل أول Loss أو توصل لحد معين (<span class="term orange">ssthresh</span>)</li>
+            <li>1 → 2 → 4 → 8 → 16 → 32 MSS ...</li>
+        </ul>
+    </div>
+</section>
+
+<!-- ===== القسم 7: Throughput & Fairness ===== -->
+<section class="section visible" id="sec7">
+    <div class="section-header">
+        <div class="section-number red">07</div>
+        <h2>الـ Throughput والعدالة <span class="en">TCP Throughput & Fairness</span></h2>
+    </div>
+
+    <div class="card cyan-accent">
+        <h3>📊 حساب TCP Throughput</h3>
+        <ul>
+            <li>لو <span class="term">W</span> = حجم النافذة لما يحصل Loss</li>
+            <li>متوسط حجم النافذة = <span class="term">¾ W</span></li>
+            <li>متوسط الـ Throughput = <span class="term purple">3W / (4 × RTT)</span> bytes/sec</li>
+        </ul>
+        <div class="info-box">
+            <div class="label">📐 المعادلة:</div>
+            <p style="text-align:center;font-size:1.2rem;font-family:'JetBrains Mono',monospace;direction:ltr">
+                avg TCP throughput = <span style="color:var(--accent-cyan)">3W</span> / <span style="color:var(--accent-orange)">4RTT</span> bytes/sec
+            </p>
+        </div>
+    </div>
+
+    <div class="card purple-accent">
+        <h3>⚖️ TCP Fairness — العدالة</h3>
+        <ul>
+            <li><strong>الهدف:</strong> لو <span class="term">K</span> اتصالات TCP بيتشاركوا في لينك سرعته <span class="term">R</span>، كل واحد ياخد <span class="term green">R/K</span></li>
+            <li><strong>ليه TCP عادل؟</strong> بسبب AIMD — كل الاتصالات بتزود بنفس المقدار وبتنقص بنفس النسبة</li>
+            <li>مع الوقت كلهم بيقتربوا من <strong>خط العدالة</strong> (Equal Bandwidth Share)</li>
+        </ul>
+    </div>
+
+    <div class="card orange-accent">
+        <h3>⚠️ مشاكل العدالة</h3>
+        <div class="grid-2">
+            <div class="mini-card">
+                <h4>🎮 UDP vs Fairness</h4>
+                <p>تطبيقات الـ Multimedia بتستخدم UDP عشان <strong>متتقيدش</strong> بالـ Congestion Control — بتبعت بسرعة ثابتة وتتحمل الـ Loss. ده <strong>مش عادل</strong> مع TCP!</p>
+            </div>
+            <div class="mini-card">
+                <h4>🌐 Parallel TCP</h4>
+                <p>المتصفحات بتفتح <strong>كذا اتصال TCP</strong> في نفس الوقت. لو لينك فيه 9 اتصالات وتطبيق فتح 11 جديد، هياخد <span class="term">R/2</span> مش <span class="term">R/10</span>!</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="info-box success" style="margin-top:1.5rem">
+        <div class="label">🎓 خلاصة المحاضرة الثالثة</div>
+        <p>فهمنا إزاي TCP بيضمن التوصيل (Seq/ACK + Retransmission)، إزاي بيفتح ويقفل اتصال (3-Way Handshake + FIN)، وإزاي بيتحكم في سرعة الإرسال عشان ميغرقش المستقبل (Flow Control) ولا الشبكة (Congestion Control). المحاضرة الجاية هنتعلم Advanced Socket Programming!</p>
+    </div>
+</section>
+
+</div>
+
+<div class="footer">
+    <div class="lecture-nav">
+        <a href="lecture1.html">← المحاضرة 1&2</a>
+        <a class="active" href="#">المحاضرة 3</a>
+    </div>
+    <p>NET 445 — Internet Programming | المحاضرة 3 | TCP بالتفصيل</p>
+</div>
+
+<script>
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.section').forEach(s => observer.observe(s));
+</script>
+</body>
+</html>

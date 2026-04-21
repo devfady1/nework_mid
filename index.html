@@ -1,0 +1,1366 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NET 445 - شرح شامل لكل المحاضرات | Internet Programming</title>
+    <meta name="description" content="شرح شامل لمادة NET 445 - أساسيات الشبكات، Socket Programming، TCP بالتفصيل، Advanced Socket Programming">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+    <div class="particles">
+        <div class="particle" style="left:15%;top:25%"></div>
+        <div class="particle"></div><div class="particle"></div>
+        <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+    </div>
+    <div class="hero-content">
+        <div class="hero-badge">NET 445 — Internet Programming</div>
+        <h1>NET 445 — شرح شامل</h1>
+        <p>كل المحاضرات في صفحة واحدة: أساسيات الإنترنت، TCP/IP، Socket Programming، و Advanced Sockets</p>
+    </div>
+</section>
+
+<!-- ===== NAV ===== -->
+<nav class="nav-bar" id="navbar">
+    <a href="#lec12" style="color:var(--accent-cyan);font-weight:900">📘 محاضرة 1&2</a>
+    <a href="#sec1">الإنترنت</a>
+    <a href="#sec4">Transport</a>
+    <a href="#sec6">Sockets</a>
+    <a href="#sec7">UDP</a>
+    <a href="#sec9">TCP</a>
+    <a href="#lec3" style="color:var(--accent-purple);font-weight:900">📗 محاضرة 3</a>
+    <a href="#sec11">Segment</a>
+    <a href="#sec13">Retransmit</a>
+    <a href="#sec14">Handshake</a>
+    <a href="#sec16">Congestion</a>
+    <a href="#lec4" style="color:var(--accent-green);font-weight:900">📙 محاضرة 4</a>
+    <a href="#sec18">Non-Blocking</a>
+    <a href="#sec19">select()</a>
+    <a href="#sec21">HTTP Server</a>
+</nav>
+
+<div class="container">
+
+<!-- ========================================== -->
+<!-- ====== المحاضرة الأولى والثانية ========== -->
+<!-- ========================================== -->
+<div id="lec12" style="padding:2rem 0;text-align:center;margin-bottom:1rem">
+    <h2 style="font-size:1.8rem;background:linear-gradient(135deg,#3b82f6,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent">📘 المحاضرة الأولى والثانية</h2>
+    <p style="color:var(--text-muted)">أساسيات الإنترنت و برمجة الـ Sockets</p>
+</div>
+
+<!-- ===== القسم 1: يعني إيه إنترنت ===== -->
+<section class="section visible" id="sec1">
+    <div class="section-header">
+        <div class="section-number blue">01</div>
+        <h2>يعني إيه إنترنت؟ <span class="en">What is the Internet?</span></h2>
+    </div>
+
+    <div class="card blue-accent">
+        <h3>🌐 الإنترنت كمكونات — Components View</h3>
+        <p>الإنترنت ببساطة هو <strong>مليارات الأجهزة المتصلة ببعض</strong>. الأجهزة دي بنسميها <span class="term">End Systems</span> أو <span class="term">Hosts</span>.</p>
+        <ul>
+            <li>الأجهزة دي ممكن تكون: كمبيوتر 💻، موبايل 📱، سيرفر 🖥️، أو حتى أجهزة IoT</li>
+            <li>كل جهاز بيشغل <span class="term green">Network Applications</span> — زي المتصفح، واتساب، يوتيوب</li>
+            <li>الأجهزة متوصلة ببعض عن طريق <span class="term purple">Communication Links</span> — وهي خطوط الاتصال</li>
+            <li>خطوط الاتصال دي أنواع: <span class="term cyan">Fiber</span> (ألياف ضوئية)، <span class="term cyan">Copper</span> (نحاس)، <span class="term cyan">Radio</span> (لاسلكي)، <span class="term cyan">Satellite</span> (قمر صناعي)</li>
+            <li>كل خط ليه سرعة نقل بنسميها <span class="term orange">Bandwidth</span> — يعني قد إيه داتا يقدر ينقل في الثانية</li>
+            <li>الأجهزة بتتوصل عن طريق أجهزة توجيه اسمها <span class="term pink">Routers</span> و <span class="term pink">Switches</span></li>
+        </ul>
+    </div>
+
+    <div class="card purple-accent">
+        <h3>🏗️ الإنترنت كبنية تحتية — Infrastructure View</h3>
+        <ul>
+            <li>الإنترنت هو <strong>"شبكة من الشبكات"</strong> — <span class="term">Network of Networks</span></li>
+            <li>الشبكات دي متوصلة عن طريق <span class="term purple">ISPs</span> — مزودي خدمة الإنترنت (زي WE و Vodafone)</li>
+            <li>في أنواع ISPs: <span class="term">Regional ISP</span> (محلي) و <span class="term">Global ISP</span> (عالمي)</li>
+            <li>كل الأجهزة بتتكلم مع بعض باستخدام <span class="term green">Protocols</span> — وهي قواعد الاتصال</li>
+            <li>أمثلة بروتوكولات: <span class="term">TCP</span>، <span class="term">IP</span>، <span class="term">HTTP</span>، <span class="term">SMTP</span></li>
+            <li>البروتوكولات دي محددة في معايير اسمها <span class="term orange">RFCs</span> — Request for Comments</li>
+            <li>والمنظمة اللي بتشرف عليها اسمها <span class="term orange">IETF</span> — Internet Engineering Task Force</li>
+        </ul>
+    </div>
+
+    <div class="card cyan-accent">
+        <h3>🔧 الإنترنت كخدمة — Service View</h3>
+        <p>من وجهة نظر المبرمج، الإنترنت هو <strong>بنية تحتية بتوفر خدمات للتطبيقات</strong>:</p>
+        <ul>
+            <li>خدمات زي: الويب، البريد الإلكتروني، الألعاب، التجارة الإلكترونية، السوشيال ميديا</li>
+            <li>الإنترنت بيوفر <span class="term">Programming Interface</span> — واجهة برمجية تسمح للتطبيقات إنها "تتوصل" بالإنترنت</li>
+            <li>فكر فيها زي البريد العادي — إنت بتحط الجواب في الصندوق والبوسطجي بيوصله — مش محتاج تعرف التفاصيل</li>
+            <li>الإنترنت بيقدملك <span class="term green">Service Options</span> — يعني خيارات مختلفة للتوصيل (سريع ومضمون أو سريع بس مش مضمون)</li>
+        </ul>
+    </div>
+</section>
+
+<!-- ===== القسم 2: TCP/IP Stack ===== -->
+<section class="section visible" id="sec2">
+    <div class="section-header">
+        <div class="section-number purple">02</div>
+        <h2>طبقات البروتوكولات <span class="en">TCP/IP & OSI Model</span></h2>
+    </div>
+
+    <div class="card purple-accent">
+        <h3>📚 نموذج TCP/IP — خمس طبقات</h3>
+        <p>الإنترنت شغال بنظام طبقات — كل طبقة ليها وظيفة محددة وبتتعامل مع الطبقة اللي فوقها واللي تحتها بس:</p>
+        
+        <div class="stack">
+            <div class="layer l7">Application <small>HTTP, FTP, SMTP — التطبيقات</small></div>
+            <div class="layer l4">Transport <small>TCP, UDP — نقل البيانات بين العمليات</small></div>
+            <div class="layer l3">Network <small>IP, Routing — توجيه البيانات</small></div>
+            <div class="layer l2">Link <small>Ethernet, WiFi — الاتصال بين الأجهزة المجاورة</small></div>
+            <div class="layer l1">Physical <small>الأسلاك والإشارات الكهربائية</small></div>
+        </div>
+
+        <ul>
+            <li><span class="term purple">Application Layer</span>: الطبقة اللي التطبيقات بتتعامل معاها — زي لما المتصفح يبعت طلب HTTP</li>
+            <li><span class="term">Transport Layer</span>: مسئولة عن نقل البيانات بين <strong>العمليات (Processes)</strong> — مش بين الأجهزة. بتستخدم TCP أو UDP</li>
+            <li><span class="term cyan">Network Layer</span>: مسئولة عن توجيه البيانات من المصدر للوجهة عبر الشبكة — بتستخدم بروتوكول IP</li>
+            <li><span class="term green">Link Layer</span>: بتنقل البيانات بين جهازين متجاورين على نفس الشبكة — زي Ethernet أو WiFi</li>
+            <li><span class="term orange">Physical Layer</span>: البتات الفعلية "على السلك" — الإشارات الكهربائية أو الضوئية</li>
+        </ul>
+    </div>
+
+    <div class="card cyan-accent">
+        <h3>📖 نموذج OSI — سبع طبقات</h3>
+        <p>نموذج <span class="term">ISO/OSI</span> فيه 7 طبقات — زي TCP/IP بس بزيادة طبقتين:</p>
+        
+        <div class="stack">
+            <div class="layer l7">Layer 7: Application <small>التطبيقات — المتصفح، Outlook</small></div>
+            <div class="layer l6">Layer 6: Presentation <small>تشفير، ضغط، تحويل البيانات</small></div>
+            <div class="layer l5">Layer 5: Session <small>إدارة الجلسات والاتصالات</small></div>
+            <div class="layer l4">Layer 4: Transport <small>نقل البيانات مع التحقق من الأخطاء</small></div>
+            <div class="layer l3">Layer 3: Network <small>التوجيه والعنونة</small></div>
+            <div class="layer l2">Layer 2: Data Link <small>تحويل البيانات لإشارات</small></div>
+            <div class="layer l1">Layer 1: Physical <small>الأجهزة الفعلية والأسلاك</small></div>
+        </div>
+
+        <div class="info-box warn">
+            <div class="label">⚠️ ملاحظة مهمة</div>
+            <p>الإنترنت (TCP/IP) <strong>مفيهوش</strong> طبقة Presentation و Session! لو التطبيق محتاجهم، لازم المبرمج ينفذهم بنفسه في الـ Application Layer.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ===== القسم 3: Encapsulation ===== -->
+<section class="section visible" id="sec3">
+    <div class="section-header">
+        <div class="section-number cyan">03</div>
+        <h2>التغليف <span class="en">Encapsulation</span></h2>
+    </div>
+
+    <div class="card green-accent">
+        <h3>📦 إيه هو الـ Encapsulation؟</h3>
+        <p>التغليف هو عملية إن <strong>كل طبقة بتاخد البيانات من الطبقة اللي فوقها وتضيف عليها Header خاص بيها</strong>، وبعدين تبعتها للطبقة اللي تحتها.</p>
+
+        <div class="info-box success">
+            <div class="label">💡 فكر فيها كده:</div>
+            <p>زي لما تكتب جواب (البيانات) → تحطه في ظرف وتكتب عليه العنوان (Header) → تحطه في شنطة البريد (Header تاني) → البوسطجي ياخده في العربية (Header تالت)</p>
+        </div>
+
+        <p><strong>الرحلة من الأعلى للأسفل:</strong></p>
+        <ul>
+            <li><span class="term purple">Application</span>: بتنتج الـ <span class="term">Message</span> — الرسالة الأصلية</li>
+            <li><span class="term">Transport</span>: بتاخد الرسالة وتضيف <span class="term">Ht</span> (Transport Header) → يبقى <span class="term cyan">Segment</span></li>
+            <li><span class="term cyan">Network</span>: بتاخد الـ Segment وتضيف <span class="term">Hn</span> (Network Header) → يبقى <span class="term green">Datagram</span></li>
+            <li><span class="term green">Link</span>: بتاخد الـ Datagram وتضيف <span class="term">Hl</span> (Link Header) → يبقى <span class="term orange">Frame</span></li>
+            <li><span class="term orange">Physical</span>: بتحول الـ Frame لإشارات كهربائية وتبعتها</li>
+        </ul>
+
+        <p style="margin-top:1rem">وعند <strong>الاستقبال</strong> بيحصل العكس — كل طبقة بتشيل الـ Header بتاعها وتبعت الباقي للطبقة اللي فوقها. ده اسمه <span class="term pink">De-encapsulation</span>.</p>
+    </div>
+</section>
+
+<!-- ===== القسم 4: Transport Layer ===== -->
+<section class="section visible" id="sec4">
+    <div class="section-header">
+        <div class="section-number green">04</div>
+        <h2>طبقة النقل <span class="en">Transport Layer — TCP vs UDP</span></h2>
+    </div>
+
+    <div class="card blue-accent">
+        <h3>🚀 وظيفة طبقة النقل</h3>
+        <ul>
+            <li>بتوفر <span class="term">Logical Communication</span> بين <strong>العمليات (Processes)</strong> — مش بين الأجهزة</li>
+            <li>الفرق: <span class="term cyan">Network Layer</span> بتوصل بين <strong>أجهزة (Hosts)</strong>، لكن <span class="term">Transport Layer</span> بتوصل بين <strong>برامج (Processes)</strong></li>
+            <li>جهة الإرسال: بتقسم الرسالة لـ <span class="term green">Segments</span> وتبعتها للـ Network Layer</li>
+            <li>جهة الاستقبال: بتجمع الـ Segments تاني وترجع الرسالة للتطبيق</li>
+        </ul>
+    </div>
+
+    <div class="grid-2">
+        <div class="mini-card">
+            <h4>✅ TCP — Transmission Control Protocol</h4>
+            <ul>
+                <li><span class="term green">Reliable</span> — مضمون التوصيل</li>
+                <li><span class="term green">Flow Control</span> — بيمنع إغراق المستقبل</li>
+                <li><span class="term green">Congestion Control</span> — بيقلل السرعة لو الشبكة مزحومة</li>
+                <li><span class="term green">Connection-oriented</span> — لازم يعمل اتصال الأول (Handshake)</li>
+                <li>❌ مش بيوفر: timing، حد أدنى للسرعة، أمان</li>
+            </ul>
+        </div>
+        <div class="mini-card">
+            <h4>⚡ UDP — User Datagram Protocol</h4>
+            <ul>
+                <li><span class="term orange">Unreliable</span> — مفيش ضمان توصيل</li>
+                <li>❌ مفيش Flow Control</li>
+                <li>❌ مفيش Congestion Control</li>
+                <li><span class="term orange">Connectionless</span> — مش محتاج اتصال مسبق</li>
+                <li>✅ <strong>سريع جداً</strong> — مفيش overhead</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="card orange-accent" style="margin-top:1rem">
+        <h3>📊 مين بيستخدم إيه؟</h3>
+        <table class="compare-table">
+            <thead>
+                <tr><th>Application</th><th>Protocol</th><th>Transport</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Email (SMTP)</td><td>RFC 2821</td><td>TCP</td></tr>
+                <tr><td>Web (HTTP)</td><td>RFC 2616</td><td>TCP</td></tr>
+                <tr><td>File Transfer (FTP)</td><td>RFC 959</td><td>TCP</td></tr>
+                <tr><td>DNS</td><td>—</td><td>UDP</td></tr>
+                <tr><td>Streaming</td><td>HTTP/RTP</td><td>TCP or UDP</td></tr>
+                <tr><td>VoIP (Skype)</td><td>SIP/RTP</td><td>TCP or UDP</td></tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- ===== القسم 5: Application Architectures ===== -->
+<section class="section visible" id="sec5">
+    <div class="section-header">
+        <div class="section-number orange">05</div>
+        <h2>بنية التطبيقات <span class="en">Application Architectures & Addressing</span></h2>
+    </div>
+
+    <div class="grid-2">
+        <div class="card blue-accent">
+            <h3>🖥️ Client-Server</h3>
+            <ul>
+                <li>السيرفر <span class="term green">Always-on</span> — شغال طول الوقت</li>
+                <li>السيرفر عنده <span class="term">Permanent IP</span> — عنوان ثابت</li>
+                <li>الكلاينت بيتصل بالسيرفر — مش بالكلاينتات التانية</li>
+                <li>الكلاينت ممكن يكون عنده <span class="term orange">Dynamic IP</span></li>
+                <li>مثال: الويب — المتصفح (كلاينت) بيتصل بالسيرفر</li>
+            </ul>
+        </div>
+        <div class="card purple-accent">
+            <h3>🔄 Peer-to-Peer (P2P)</h3>
+            <ul>
+                <li><strong>مفيش سيرفر دائم</strong></li>
+                <li>كل جهاز بيتكلم مع الأجهزة التانية مباشرة</li>
+                <li>كل Peer بيقدم خدمة وبيستقبل خدمة</li>
+                <li><span class="term green">Self-scalable</span> — كل ما يزيد عدد المستخدمين، تزيد القدرة</li>
+                <li>مثال: التورنت — كل واحد بينزل وبيرفع في نفس الوقت</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="card cyan-accent" style="margin-top:1rem">
+        <h3>📍 العنونة — Addressing Processes</h3>
+        <p>عشان عملية (Process) تستقبل رسائل، لازم يكون ليها <span class="term">Identifier</span> — معرف فريد.</p>
+        <ul>
+            <li>كل جهاز ليه <span class="term">IP Address</span> — عنوان 32-bit فريد</li>
+            <li>بس الـ IP لوحده <strong>مش كافي</strong>! لأن ممكن يكون في أكتر من برنامج شغال على نفس الجهاز</li>
+            <li>عشان كده بنستخدم <span class="term purple">Port Number</span> — رقم بيحدد البرنامج المعين</li>
+            <li>المعرف الكامل = <span class="term green">IP Address</span> + <span class="term purple">Port Number</span></li>
+        </ul>
+
+        <div class="info-box">
+            <div class="label">🔢 أمثلة Port Numbers مشهورة:</div>
+            <p>HTTP Server = Port <span class="term">80</span> | SMTP Mail = Port <span class="term">25</span> | DNS = Port <span class="term">53</span> | FTP = Port <span class="term">21</span></p>
+        </div>
+
+        <h3 style="margin-top:1.5rem">📋 تصنيفات الـ Port Numbers</h3>
+        <table class="compare-table">
+            <thead><tr><th>النوع</th><th>المدى</th><th>الوصف</th></tr></thead>
+            <tbody>
+                <tr><td>Well-known</td><td>0 – 1023</td><td>محجوزة للخدمات المهمة (HTTP, FTP, DNS)</td></tr>
+                <tr><td>Registered</td><td>1024 – 49151</td><td>مسجلة لتطبيقات معينة (PostgreSQL=5432)</td></tr>
+                <tr><td>Dynamic</td><td>49152 – 65535</td><td>حرة — النظام بيختارها للاتصالات المؤقتة</td></tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- ===== القسم 6: Socket Programming ===== -->
+<section class="section visible" id="sec6">
+    <div class="section-header">
+        <div class="section-number pink">06</div>
+        <h2>مقدمة برمجة السوكت <span class="en">Socket Programming Basics</span></h2>
+    </div>
+
+    <div class="card pink-accent">
+        <h3>🔌 يعني إيه Socket؟</h3>
+        <p>الـ <span class="term pink">Socket</span> هو <strong>"الباب"</strong> بين التطبيق بتاعك وبروتوكول النقل. هو الواجهة اللي البرنامج بيستخدمها عشان يبعت ويستقبل بيانات عبر الشبكة.</p>
+        <ul>
+            <li>المبرمج بيتحكم في الـ <span class="term purple">Application Layer</span> — الجزء اللي فوق الـ Socket</li>
+            <li>نظام التشغيل بيتحكم في باقي الطبقات — <span class="term">Transport</span> و <span class="term cyan">Network</span> وتحت</li>
+            <li>نوعين من الـ Sockets:
+                <br>• <span class="term green">SOCK_STREAM</span> → لـ TCP (اتصال مضمون)
+                <br>• <span class="term orange">SOCK_DGRAM</span> → لـ UDP (بدون اتصال)
+            </li>
+        </ul>
+    </div>
+
+    <div class="card blue-accent">
+        <h3>🛠️ إنشاء Socket في Python</h3>
+        <div class="code-block">
+            <div class="code-header"><span>Python — socket creation</span><span><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></span></div>
+            <pre><span class="kw">import</span> socket
+
+<span class="cmt"># الصيغة العامة</span>
+s = socket.<span class="fn">socket</span>(socket_family, socket_type, protocol=<span class="num">0</span>)
+
+<span class="cmt"># socket_family: AF_INET (IPv4) أو AF_UNIX</span>
+<span class="cmt"># socket_type: SOCK_STREAM (TCP) أو SOCK_DGRAM (UDP)</span>
+<span class="cmt"># protocol: عادةً 0 (الافتراضي)</span></pre>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div class="card green-accent">
+            <h3>🖥️ Server Methods</h3>
+            <ul>
+                <li><span class="term">s.bind()</span> — ربط السوكت بعنوان IP وبورت</li>
+                <li><span class="term">s.listen()</span> — بدء الاستماع (TCP فقط)</li>
+                <li><span class="term">s.accept()</span> — قبول اتصال من كلاينت (TCP)</li>
+            </ul>
+        </div>
+        <div class="card orange-accent">
+            <h3>📱 Client Methods</h3>
+            <ul>
+                <li><span class="term">s.connect()</span> — الاتصال بسيرفر (TCP)</li>
+                <li><span class="term">s.send()</span> — إرسال بيانات TCP</li>
+                <li><span class="term">s.sendto()</span> — إرسال بيانات UDP</li>
+                <li><span class="term">s.recv()</span> — استقبال TCP</li>
+                <li><span class="term">s.recvfrom()</span> — استقبال UDP</li>
+                <li><span class="term">s.close()</span> — إغلاق السوكت</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="card cyan-accent" style="margin-top:1rem">
+        <h3>📡 Multiplexing / Demultiplexing</h3>
+        <ul>
+            <li><span class="term">Multiplexing</span> (عند المرسل): تجميع بيانات من عدة سوكتات وإضافة Header عشان نفرقهم</li>
+            <li><span class="term purple">Demultiplexing</span> (عند المستقبل): استخدام الـ Header عشان نوصل كل Segment للسوكت الصح</li>
+            <li>في UDP: الـ Demux بيعتمد على <span class="term green">Destination Port</span> بس</li>
+            <li>في TCP: بيعتمد على 4 حاجات: <span class="term">Source IP</span> + <span class="term">Source Port</span> + <span class="term">Dest IP</span> + <span class="term">Dest Port</span></li>
+        </ul>
+    </div>
+</section>
+
+<!-- ===== القسم 7: UDP عملي ===== -->
+<section class="section visible" id="sec7">
+    <div class="section-header">
+        <div class="section-number red">07</div>
+        <h2>UDP عملياً <span class="en">Socket Programming with UDP</span></h2>
+    </div>
+
+    <div class="card blue-accent">
+        <h3>📡 خصائص UDP في التطبيق</h3>
+        <ul>
+            <li><strong>مفيش اتصال</strong> — <span class="term orange">Connectionless</span> — مفيش Handshake قبل الإرسال</li>
+            <li>المرسل لازم يحدد <span class="term">Destination IP</span> و <span class="term">Port</span> في <strong>كل حزمة</strong></li>
+            <li>المستقبل بيستخرج عنوان المرسل من الحزمة المستقبلة</li>
+            <li>البيانات <strong>ممكن تتوه أو توصل مش بالترتيب</strong></li>
+            <li>UDP بينقل مجموعات بايتات اسمها <span class="term purple">Datagrams</span></li>
+        </ul>
+    </div>
+
+    <div class="grid-2">
+        <div class="card green-accent">
+            <h3>🖥️ UDP Server</h3>
+            <div class="code-block">
+                <div class="code-header"><span>udp_server.py</span><span><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></span></div>
+                <pre><span class="kw">import</span> socket
+
+UDP_IP = <span class="str">"127.0.0.1"</span>
+UDP_PORT = <span class="num">5005</span>
+
+<span class="cmt"># إنشاء سوكت UDP</span>
+sock = socket.<span class="fn">socket</span>(
+    socket.AF_INET,     <span class="cmt"># IPv4</span>
+    socket.SOCK_DGRAM)  <span class="cmt"># UDP</span>
+
+<span class="cmt"># ربط السوكت بالعنوان والبورت</span>
+sock.<span class="fn">bind</span>((UDP_IP, UDP_PORT))
+
+<span class="kw">while</span> <span class="num">True</span>:
+    <span class="cmt"># استقبال بيانات (حد أقصى 1024 بايت)</span>
+    data, addr = sock.<span class="fn">recvfrom</span>(<span class="num">1024</span>)
+    <span class="fn">print</span>(<span class="str">"received: %s"</span> % data)</pre>
+            </div>
+        </div>
+        <div class="card orange-accent">
+            <h3>📱 UDP Client</h3>
+            <div class="code-block">
+                <div class="code-header"><span>udp_client.py</span><span><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></span></div>
+                <pre><span class="kw">import</span> socket
+
+UDP_IP = <span class="str">"127.0.0.1"</span>
+UDP_PORT = <span class="num">5005</span>
+MESSAGE = <span class="str">b"Hello, World!"</span>
+
+<span class="cmt"># إنشاء سوكت UDP</span>
+sock = socket.<span class="fn">socket</span>(
+    socket.AF_INET,
+    socket.SOCK_DGRAM)
+
+<span class="cmt"># إرسال مباشر — مفيش connect!</span>
+sock.<span class="fn">sendto</span>(MESSAGE,
+    (UDP_IP, UDP_PORT))</pre>
+            </div>
+        </div>
+    </div>
+
+    <div class="info-box success" style="margin-top:1rem">
+        <div class="label">💡 لاحظ الفرق المهم:</div>
+        <p>في UDP الكلاينت <strong>مش محتاج يعمل <code>connect()</code></strong> — بيبعت مباشرة بـ <code>sendto()</code> ولازم يحدد العنوان كل مرة. والسيرفر بيستقبل بـ <code>recvfrom()</code> اللي بترجعله البيانات + عنوان المرسل.</p>
+    </div>
+</section>
+
+<!-- ===== القسم 8: نقل ملفات UDP ===== -->
+<section class="section visible" id="sec8">
+    <div class="section-header">
+        <div class="section-number orange">08</div>
+        <h2>نقل الملفات بـ UDP <span class="en">File Transfer over UDP</span></h2>
+    </div>
+
+    <div class="card orange-accent">
+        <h3>⚠️ المشكلة والحل</h3>
+        <ul>
+            <li>UDP <span class="term orange">Unreliable</span> — الحزم ممكن تتوه أو توصل مش بالترتيب</li>
+            <li>بس ممكن نستخدمه لنقل <strong>ملفات صغيرة</strong></li>
+            <li>الحد الأقصى لحزمة UDP = <span class="term">65,536 bytes</span> (2^16) — ده حجم الـ Datagram كله</li>
+        </ul>
+        <div class="info-box warn">
+            <div class="label">⚠️ الطريقة البسيطة vs المتقدمة</div>
+            <p><strong>بسيطة:</strong> بنقرأ الملف كله مرة واحدة ونبعته في حزمة واحدة — بتنفع بس للملفات الصغيرة جداً<br>
+            <strong>متقدمة:</strong> بنقسم الملف لـ <span class="term green">Chunks</span> صغيرة (مثلاً 10 bytes) ونبعت كل واحدة لوحدها — بتنفع للملفات الأكبر</p>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div class="card green-accent">
+            <h3>🖥️ UDP File Server (Chunks)</h3>
+            <div class="code-block">
+                <div class="code-header"><span>udp_file_server.py</span><span><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></span></div>
+                <pre><span class="kw">import</span> socket
+
+UDP_IP = <span class="str">"127.0.0.1"</span>
+UDP_PORT = <span class="num">5005</span>
+
+sock = socket.<span class="fn">socket</span>(
+    socket.AF_INET, socket.SOCK_DGRAM)
+sock.<span class="fn">bind</span>((UDP_IP, UDP_PORT))
+
+f = <span class="fn">open</span>(<span class="str">"output.txt"</span>, <span class="str">"w"</span>)
+chunk_size = <span class="num">10</span>
+
+<span class="kw">while</span> <span class="num">True</span>:
+    data, addr = sock.<span class="fn">recvfrom</span>(chunk_size)
+    <span class="kw">if</span> data.<span class="fn">decode</span>() == <span class="str">""</span>:
+        <span class="kw">break</span>  <span class="cmt"># إشارة نهاية الملف</span>
+    <span class="fn">print</span>(<span class="str">"chunk from:"</span>, addr)
+    f.<span class="fn">write</span>(data.<span class="fn">decode</span>())
+
+f.<span class="fn">close</span>()</pre>
+            </div>
+        </div>
+        <div class="card cyan-accent">
+            <h3>📱 UDP File Client (Chunks)</h3>
+            <div class="code-block">
+                <div class="code-header"><span>udp_file_client.py</span><span><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></span></div>
+                <pre><span class="kw">import</span> socket
+
+UDP_IP = <span class="str">"127.0.0.1"</span>
+UDP_PORT = <span class="num">5005</span>
+
+f = <span class="fn">open</span>(<span class="str">"input.txt"</span>, <span class="str">"r"</span>)
+chunk_size = <span class="num">10</span>
+file_data = f.<span class="fn">read</span>(chunk_size)
+
+sock = socket.<span class="fn">socket</span>(
+    socket.AF_INET, socket.SOCK_DGRAM)
+
+<span class="kw">while</span> file_data:
+    sock.<span class="fn">sendto</span>(
+        file_data.<span class="fn">encode</span>(),
+        (UDP_IP, UDP_PORT))
+    file_data = f.<span class="fn">read</span>(chunk_size)
+
+<span class="cmt"># إرسال حزمة فاضية = نهاية</span>
+sock.<span class="fn">sendto</span>(<span class="str">b""</span>, (UDP_IP, UDP_PORT))</pre>
+            </div>
+        </div>
+    </div>
+
+    <div class="info-box success">
+        <div class="label">💡 الفكرة الأساسية:</div>
+        <p>الكلاينت بيقرأ الملف <span class="term">chunk_size</span> بايت في كل مرة ويبعتهم، ولما الملف يخلص بيبعت حزمة فاضية <code>b""</code> كإشارة إن الملف خلص. السيرفر بيستقبل ويكتب لحد ما يجيله الحزمة الفاضية.</p>
+    </div>
+</section>
+
+<!-- ===== القسم 9: TCP عملي ===== -->
+<section class="section visible" id="sec9">
+    <div class="section-header">
+        <div class="section-number blue">09</div>
+        <h2>TCP عملياً <span class="en">Socket Programming with TCP</span></h2>
+    </div>
+
+    <div class="card purple-accent">
+        <h3>🔗 خصائص TCP في التطبيق</h3>
+        <ul>
+            <li>الكلاينت <strong>لازم</strong> يعمل <span class="term green">connect()</span> للسيرفر الأول — فيه <span class="term">Handshake</span></li>
+            <li>السيرفر لازم يكون شغال ومستني بـ <span class="term">listen()</span> و <span class="term">accept()</span></li>
+            <li>لما الكلاينت يتصل، السيرفر بيعمل <span class="term cyan">سوكت جديد</span> مخصوص للكلاينت ده</li>
+            <li>ده بيسمح للسيرفر يتكلم مع <strong>كلاينتات كتير</strong> في نفس الوقت</li>
+            <li>TCP بيوفر <span class="term green">Reliable, in-order byte-stream</span> — زي أنبوب (Pipe) بين الطرفين</li>
+        </ul>
+    </div>
+
+    <div class="card blue-accent">
+        <h3>📋 خطوات TCP Socket Flow</h3>
+        <ul>
+            <li><strong>1.</strong> السيرفر والكلاينت بيعملوا <span class="term">socket()</span></li>
+            <li><strong>2.</strong> السيرفر بيربط السوكت بـ IP و Port باستخدام <span class="term">bind()</span></li>
+            <li><strong>3.</strong> السيرفر بيستنى اتصالات بـ <span class="term">listen()</span></li>
+            <li><strong>4.</strong> الكلاينت بيتصل بالسيرفر بـ <span class="term green">connect()</span></li>
+            <li><strong>5.</strong> السيرفر بيقبل الاتصال بـ <span class="term green">accept()</span> — بيرجع سوكت جديد</li>
+            <li><strong>6.</strong> الطرفين بيبعتوا ويستقبلوا بـ <span class="term">send()</span> و <span class="term">recv()</span></li>
+            <li><strong>7.</strong> في الآخر بيقفلوا بـ <span class="term orange">close()</span></li>
+        </ul>
+    </div>
+
+    <div class="grid-2">
+        <div class="card green-accent">
+            <h3>🖥️ Simple TCP Server</h3>
+            <div class="code-block">
+                <div class="code-header"><span>tcp_server.py</span><span><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></span></div>
+                <pre><span class="kw">import</span> socket
+
+s = socket.<span class="fn">socket</span>(
+    socket.AF_INET,
+    socket.SOCK_STREAM)  <span class="cmt"># TCP!</span>
+
+host = <span class="str">""</span>
+port = <span class="num">12345</span>
+
+s.<span class="fn">bind</span>((host, port))
+s.<span class="fn">listen</span>(<span class="num">5</span>)  <span class="cmt"># استنى (حد أقصى 5 في الطابور)</span>
+
+<span class="kw">while</span> <span class="num">True</span>:
+    c, addr = s.<span class="fn">accept</span>()
+    <span class="fn">print</span>(<span class="str">"Connected:"</span>, addr)
+    msg = c.<span class="fn">recv</span>(<span class="num">1024</span>)
+    <span class="fn">print</span>(msg.<span class="fn">decode</span>())
+    c.<span class="fn">close</span>()</pre>
+            </div>
+        </div>
+        <div class="card orange-accent">
+            <h3>📱 Simple TCP Client</h3>
+            <div class="code-block">
+                <div class="code-header"><span>tcp_client.py</span><span><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></span></div>
+                <pre><span class="kw">import</span> socket
+
+s = socket.<span class="fn">socket</span>(
+    socket.AF_INET,
+    socket.SOCK_STREAM)  <span class="cmt"># TCP!</span>
+
+host = <span class="str">"127.0.0.1"</span>
+port = <span class="num">12345</span>
+
+<span class="cmt"># لازم connect الأول!</span>
+s.<span class="fn">connect</span>((host, port))
+
+<span class="cmt"># بعدين send مباشرة</span>
+s.<span class="fn">send</span>(<span class="str">b"Hello from Client"</span>)
+
+s.<span class="fn">close</span>()</pre>
+            </div>
+        </div>
+    </div>
+
+    <div class="info-box">
+        <div class="label">🔑 الفرق الجوهري بين TCP و UDP:</div>
+        <p>في TCP: الكلاينت بيعمل <code>connect()</code> مرة واحدة وبعدين يستخدم <code>send()</code> و <code>recv()</code><br>
+        في UDP: مفيش <code>connect()</code> — كل إرسال بـ <code>sendto()</code> ولازم يحدد العنوان كل مرة</p>
+    </div>
+</section>
+
+<!-- ===== القسم 10: نقل ملفات TCP ===== -->
+<section class="section visible" id="sec10">
+    <div class="section-header">
+        <div class="section-number green">10</div>
+        <h2>نقل الملفات بـ TCP <span class="en">File Transfer over TCP</span></h2>
+    </div>
+
+    <div class="grid-2">
+        <div class="card green-accent">
+            <h3>🖥️ TCP File Server</h3>
+            <div class="code-block">
+                <div class="code-header"><span>tcp_file_server.py</span><span><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></span></div>
+                <pre><span class="kw">import</span> socket
+
+s = socket.<span class="fn">socket</span>(
+    socket.AF_INET,
+    socket.SOCK_STREAM)
+
+host = <span class="str">""</span>
+port = <span class="num">12345</span>
+
+s.<span class="fn">bind</span>((host, port))
+s.<span class="fn">listen</span>(<span class="num">5</span>)
+
+<span class="kw">while</span> <span class="num">True</span>:
+    c, addr = s.<span class="fn">accept</span>()
+    <span class="fn">print</span>(<span class="str">"Connected:"</span>, addr)
+    f = <span class="fn">open</span>(<span class="str">"output.txt"</span>, <span class="str">"w"</span>)
+    data = c.<span class="fn">recv</span>(<span class="num">65000</span>)
+    f.<span class="fn">write</span>(data.<span class="fn">decode</span>())
+    f.<span class="fn">close</span>()
+    c.<span class="fn">close</span>()</pre>
+            </div>
+        </div>
+        <div class="card cyan-accent">
+            <h3>📱 TCP File Client</h3>
+            <div class="code-block">
+                <div class="code-header"><span>tcp_file_client.py</span><span><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></span></div>
+                <pre><span class="kw">import</span> socket
+
+s = socket.<span class="fn">socket</span>(
+    socket.AF_INET,
+    socket.SOCK_STREAM)
+
+host = <span class="str">"127.0.0.1"</span>
+port = <span class="num">12345</span>
+
+s.<span class="fn">connect</span>((host, port))
+
+f = <span class="fn">open</span>(<span class="str">"input.txt"</span>, <span class="str">"r"</span>)
+file_data = f.<span class="fn">read</span>()
+s.<span class="fn">send</span>(file_data.<span class="fn">encode</span>())
+
+s.<span class="fn">close</span>()</pre>
+            </div>
+        </div>
+    </div>
+
+    <div class="card blue-accent" style="margin-top:1rem">
+        <h3>📊 مقارنة شاملة: TCP vs UDP في نقل الملفات</h3>
+        <table class="compare-table">
+            <thead><tr><th>Feature</th><th>TCP</th><th>UDP</th></tr></thead>
+            <tbody>
+                <tr><td>Connection</td><td>✅ connect() أولاً</td><td>❌ مباشر sendto()</td></tr>
+                <tr><td>Reliability</td><td>✅ مضمون 100%</td><td>❌ ممكن تتوه</td></tr>
+                <tr><td>Order</td><td>✅ بالترتيب</td><td>❌ ممكن يتلخبط</td></tr>
+                <tr><td>Speed</td><td>🐢 أبطأ (overhead)</td><td>🚀 أسرع</td></tr>
+                <tr><td>Send method</td><td>send() / recv()</td><td>sendto() / recvfrom()</td></tr>
+                <tr><td>Socket type</td><td>SOCK_STREAM</td><td>SOCK_DGRAM</td></tr>
+                <tr><td>Use case</td><td>ملفات، ويب، إيميل</td><td>DNS، ألعاب، بث مباشر</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="info-box success">
+        <div class="label">🎓 خلاصة المحاضرة الأولى والثانية</div>
+        <p>اتعلمنا إيه هو الإنترنت وطبقاته، الفرق بين TCP و UDP، إزاي نعمل Socket بـ Python، وإزاي نبعت رسائل وملفات باستخدام الاتنين. في المحاضرة الجاية هنتعمق أكتر في TCP وخصائصه المتقدمة!</p>
+    </div>
+</section>
+
+
+
+<!-- ========================================== -->
+<!-- ====== المحاضرة الثالثة ================= -->
+<!-- ========================================== -->
+<div id="lec3" style="padding:2rem 0;text-align:center;margin-bottom:1rem;border-top:2px solid rgba(139,92,246,0.3);margin-top:3rem">
+    <h2 style="font-size:1.8rem;background:linear-gradient(135deg,#8b5cf6,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent">📗 المحاضرة الثالثة: TCP بالتفصيل</h2>
+    <p style="color:var(--text-muted)">Segments, Seq/ACK, Retransmission, Handshake, Flow & Congestion Control</p>
+</div>
+
+<!-- ===== القسم 1: TCP Overview & Segment ===== -->
+<section class="section visible" id="sec11">
+    <div class="section-header">
+        <div class="section-number blue">01</div>
+        <h2>نظرة عامة على TCP وبنية الـ Segment <span class="en">TCP Overview & Segment Structure</span></h2>
+    </div>
+
+    <div class="card blue-accent">
+        <h3>🔗 خصائص TCP الأساسية</h3>
+        <ul>
+            <li><span class="term">Point-to-Point</span>: مرسل واحد ومستقبل واحد بس — مفيش Multicast</li>
+            <li><span class="term green">Reliable, In-order Byte Stream</span>: البيانات بتوصل بالترتيب ومن غير أخطاء</li>
+            <li><span class="term purple">Full Duplex</span>: الاتجاهين في نفس الوقت — بيبعت ويستقبل على نفس الاتصال</li>
+            <li><span class="term cyan">Connection-oriented</span>: لازم يعمل <span class="term">Handshake</span> الأول قبل نقل البيانات</li>
+            <li><span class="term orange">Pipelined</span>: مش بيستنى ACK لكل Segment — بيبعت كذا واحد وراء بعض</li>
+            <li><span class="term pink">Flow & Congestion Controlled</span>: المرسل مش هيغرق المستقبل ولا الشبكة</li>
+            <li><span class="term">MSS</span> — Maximum Segment Size: أقصى حجم للبيانات في Segment واحد</li>
+        </ul>
+    </div>
+
+    <div class="card purple-accent">
+        <h3>📦 بنية TCP Segment Header</h3>
+        <p>كل Segment فيه Header بيحتوي على معلومات مهمة للتحكم في الاتصال:</p>
+        <table class="compare-table">
+            <thead><tr><th>الحقل</th><th>الحجم</th><th>الوظيفة</th></tr></thead>
+            <tbody>
+                <tr><td>Source Port</td><td>16 bit</td><td>بورت المرسل</td></tr>
+                <tr><td>Dest Port</td><td>16 bit</td><td>بورت المستقبل</td></tr>
+                <tr><td>Sequence Number</td><td>32 bit</td><td>رقم أول بايت في البيانات</td></tr>
+                <tr><td>ACK Number</td><td>32 bit</td><td>رقم البايت المتوقع التالي</td></tr>
+                <tr><td>Flags (SYN,ACK,FIN,RST)</td><td>6 bit</td><td>أعلام التحكم في الاتصال</td></tr>
+                <tr><td>Receive Window (rwnd)</td><td>16 bit</td><td>حجم البفر المتاح عند المستقبل</td></tr>
+                <tr><td>Checksum</td><td>16 bit</td><td>للتحقق من صحة البيانات</td></tr>
+            </tbody>
+        </table>
+
+        <div class="info-box">
+            <div class="label">🔑 ملاحظة مهمة:</div>
+            <p>الـ Sequence Number بيعد <strong>بالبايتات مش بالـ Segments!</strong> يعني لو بعتنا 100 بايت وبعدها 200 بايت، الـ Seq Number الأول هيكون مثلاً 0 والتاني 100.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ===== القسم 2: Sequence Numbers & ACKs ===== -->
+<section class="section visible" id="sec12">
+    <div class="section-header">
+        <div class="section-number purple">02</div>
+        <h2>أرقام التسلسل والإقرار <span class="en">Sequence Numbers & ACKs</span></h2>
+    </div>
+
+    <div class="card cyan-accent">
+        <h3>🔢 إزاي الـ Sequence Numbers بتشتغل؟</h3>
+        <ul>
+            <li><span class="term">Sequence Number</span>: رقم <strong>أول بايت</strong> في البيانات اللي في الـ Segment ده</li>
+            <li><span class="term purple">ACK Number</span>: رقم <strong>البايت اللي أنا مستنيه</strong> من الطرف التاني (يعني كل اللي قبله وصل)</li>
+            <li>TCP بيستخدم <span class="term green">Cumulative ACK</span> — يعني الـ ACK بيأكد كل البايتات <strong>لحد</strong> الرقم ده</li>
+        </ul>
+    </div>
+
+    <div class="card green-accent">
+        <h3>📝 مثال عملي — Telnet</h3>
+        <p>تخيل Host A بيبعت حرف 'C' لـ Host B:</p>
+        <div class="code-block">
+            <div class="code-header"><span>TCP Sequence Example</span><span><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></span></div>
+            <pre><span class="cmt">Host A → Host B:</span>  Seq=<span class="num">42</span>, ACK=<span class="num">79</span>, data=<span class="str">'C'</span>
+    <span class="cmt">↳ أنا ببعت البايت رقم 42، ومستني منك البايت 79</span>
+
+<span class="cmt">Host B → Host A:</span>  Seq=<span class="num">79</span>, ACK=<span class="num">43</span>, data=<span class="str">'C'</span>
+    <span class="cmt">↳ أنا ببعت البايت 79، واستلمت كل حاجة لحد 42</span>
+    <span class="cmt">↳ ومستني منك البايت 43 (echo back)</span>
+
+<span class="cmt">Host A → Host B:</span>  Seq=<span class="num">43</span>, ACK=<span class="num">80</span>
+    <span class="cmt">↳ تمام استلمت لحد 79، مستني 80</span></pre>
+        </div>
+        <div class="info-box success">
+            <div class="label">💡 ليه ACK = 43 مش 42؟</div>
+            <p>لأن الـ ACK بيقول "أنا استلمت كل حاجة لحد كده و<strong>مستني اللي بعده</strong>". بعتنا بايت واحد (Seq=42)، فالمستقبل مستني البايت 43.</p>
+        </div>
+    </div>
+
+    <div class="card orange-accent">
+        <h3>📊 مساحة أرقام التسلسل عند المرسل</h3>
+        <p>المرسل بيقسم الأرقام لأربع مناطق:</p>
+        <ul>
+            <li><span class="term green">Sent & ACKed</span> — اتبعتت واتأكدت ✅ خلاص</li>
+            <li><span class="term orange">Sent, Not Yet ACKed (In-flight)</span> — اتبعتت بس لسه مجاش ACK ⏳</li>
+            <li><span class="term">Usable, Not Yet Sent</span> — ممكن نبعتها 📤</li>
+            <li><span class="term pink">Not Usable</span> — مينفعش نبعتها دلوقتي (خارج النافذة) 🚫</li>
+        </ul>
+    </div>
+</section>
+
+<!-- ===== القسم 3: Retransmission ===== -->
+<section class="section visible" id="sec13">
+    <div class="section-header">
+        <div class="section-number cyan">03</div>
+        <h2>إعادة الإرسال <span class="en">TCP Retransmission & Fast Retransmit</span></h2>
+    </div>
+
+    <div class="card blue-accent">
+        <h3>🔄 أحداث المرسل — TCP Sender Events</h3>
+        <div class="grid-2">
+            <div class="mini-card">
+                <h4>📤 لما يجيله بيانات من التطبيق</h4>
+                <ul>
+                    <li>بيعمل Segment ويحط Seq Number</li>
+                    <li>بيشغل <span class="term orange">Timer</span> لو مكانش شغال</li>
+                    <li>الـ Timer للـ Segment <strong>الأقدم</strong> اللي لسه مجالوش ACK</li>
+                </ul>
+            </div>
+            <div class="mini-card">
+                <h4>⏰ لما الـ Timeout يحصل</h4>
+                <ul>
+                    <li>بيبعت تاني الـ Segment اللي سبب الـ Timeout</li>
+                    <li>بيرجع يشغل الـ Timer من الأول</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="card green-accent">
+        <h3>📋 سيناريوهات إعادة الإرسال</h3>
+        <div class="grid-2">
+            <div class="mini-card">
+                <h4>❌ Lost ACK Scenario</h4>
+                <p>A يبعت Seq=92 (8 bytes) → B يبعت ACK=100 → <strong>الـ ACK يتوه!</strong> → A الـ Timer يخلص → A يبعت Seq=92 تاني → B يبعت ACK=100 تاني</p>
+            </div>
+            <div class="mini-card">
+                <h4>⏰ Premature Timeout</h4>
+                <p>A يبعت Seq=92 و Seq=100 → الـ Timer يخلص <strong>قبل</strong> ما الـ ACK يوصل → A يبعت Seq=92 تاني → لما ACK=120 يوصل (cumulative)، كل حاجة تتأكد</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card pink-accent">
+        <h3>⚡ Fast Retransmit — إعادة إرسال سريعة</h3>
+        <ul>
+            <li>مشكلة الـ Timeout: الفترة بتكون <strong>طويلة</strong> — بنستنى كتير قبل ما نبعت تاني</li>
+            <li>الحل: <span class="term pink">Triple Duplicate ACKs</span> — لو المرسل استلم <strong>3 ACKs متكررين</strong> لنفس الرقم</li>
+            <li>ده معناه إن الـ Segment اللي بعد الرقم ده <strong>اتوه على الأرجح</strong></li>
+            <li>فالمرسل بيبعته <strong>فوراً</strong> من غير ما يستنى الـ Timeout</li>
+        </ul>
+        <div class="code-block">
+            <div class="code-header"><span>Fast Retransmit Example</span><span><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></span></div>
+            <pre><span class="cmt">A → B:</span> Seq=<span class="num">92</span>  (8 bytes)    ✅ وصل
+<span class="cmt">A → B:</span> Seq=<span class="num">100</span> (20 bytes)   ❌ اتوه!
+<span class="cmt">A → B:</span> Seq=<span class="num">120</span> ...          ✅ وصل
+<span class="cmt">A → B:</span> Seq=<span class="num">140</span> ...          ✅ وصل
+
+<span class="cmt">B → A:</span> ACK=<span class="num">100</span>  <span class="str">← أول مرة</span>
+<span class="cmt">B → A:</span> ACK=<span class="num">100</span>  <span class="str">← تاني (duplicate 1)</span>
+<span class="cmt">B → A:</span> ACK=<span class="num">100</span>  <span class="str">← تالت (duplicate 2)</span>
+<span class="cmt">B → A:</span> ACK=<span class="num">100</span>  <span class="str">← رابع (duplicate 3) → FAST RETRANSMIT!</span>
+
+<span class="cmt">A → B:</span> Seq=<span class="num">100</span> (20 bytes)   <span class="fn">🔄 إعادة إرسال فورية!</span></pre>
+        </div>
+    </div>
+</section>
+
+<!-- ===== القسم 4: 3-Way Handshake ===== -->
+<section class="section visible" id="sec14">
+    <div class="section-header">
+        <div class="section-number green">04</div>
+        <h2>المصافحة الثلاثية <span class="en">TCP 3-Way Handshake & Connection Close</span></h2>
+    </div>
+
+    <div class="card green-accent">
+        <h3>🤝 إزاي TCP بيفتح اتصال؟ — 3-Way Handshake</h3>
+        <p>قبل ما أي بيانات تتنقل، TCP لازم يعمل 3 خطوات:</p>
+        <div class="code-block">
+            <div class="code-header"><span>3-Way Handshake</span><span><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></span></div>
+            <pre><span class="cmt">  Client                          Server</span>
+  <span class="str">LISTEN</span>                           <span class="str">LISTEN</span>
+
+  <span class="cmt">──── Step 1: SYN ────────────────→</span>
+  <span class="fn">SYNbit=1, Seq=x</span>
+  <span class="cmt">"عايز أفتح اتصال، رقمي x"</span>
+  State: <span class="str">SYN_SENT</span>
+
+  <span class="cmt">←─── Step 2: SYN-ACK ────────────</span>
+                    <span class="fn">SYNbit=1, Seq=y, ACKbit=1, ACKnum=x+1</span>
+                    <span class="cmt">"ماشي، رقمي y، واستلمت رقمك"</span>
+                    State: <span class="str">SYN_RCVD</span>
+
+  <span class="cmt">──── Step 3: ACK ────────────────→</span>
+  <span class="fn">ACKbit=1, ACKnum=y+1</span>
+  <span class="cmt">"تمام استلمت رقمك"</span>
+  State: <span class="str">ESTABLISHED</span>              State: <span class="str">ESTABLISHED</span>
+  <span class="cmt">↳ ممكن يبعت بيانات مع الـ ACK ده!</span></pre>
+        </div>
+    </div>
+
+    <div class="card orange-accent">
+        <h3>👋 إزاي TCP بيقفل اتصال؟ — Connection Close</h3>
+        <ul>
+            <li>كل طرف بيقفل ناحيته بشكل <strong>مستقل</strong></li>
+            <li>بيبعت <span class="term pink">FIN bit = 1</span> عشان يقول "أنا خلصت إرسال"</li>
+            <li>الطرف التاني بيرد بـ <span class="term green">ACK</span></li>
+            <li>ولما هو كمان يخلص بيبعت <span class="term pink">FIN</span> ويستقبل <span class="term green">ACK</span></li>
+            <li>ممكن يحصل <span class="term">Simultaneous FIN</span> — الاتنين يبعتوا FIN في نفس الوقت</li>
+        </ul>
+    </div>
+</section>
+
+<!-- ===== القسم 5: Flow Control ===== -->
+<section class="section visible" id="sec15">
+    <div class="section-header">
+        <div class="section-number orange">05</div>
+        <h2>التحكم في التدفق <span class="en">TCP Flow Control</span></h2>
+    </div>
+
+    <div class="card orange-accent">
+        <h3>🚰 إيه هو Flow Control؟</h3>
+        <p><strong>المشكلة:</strong> التطبيق عند المستقبل ممكن يكون <strong>بطيء</strong> في قراءة البيانات من البفر. لو المرسل فضل يبعت بسرعة، البفر هيمتلي والبيانات هتضيع!</p>
+        <p><strong>الحل:</strong> المستقبل بيتحكم في المرسل — بيقوله "أنا عندي مساحة قد كده بس، متبعتش أكتر"</p>
+        <ul>
+            <li>المستقبل عنده <span class="term">RcvBuffer</span> — بفر لتخزين البيانات المستقبلة (افتراضي ~4096 bytes)</li>
+            <li>المستقبل بيحسب <span class="term green">rwnd</span> (Receive Window) = المساحة <strong>الفاضية</strong> في البفر</li>
+            <li>بيبعت قيمة <span class="term green">rwnd</span> في الـ TCP Header مع كل Segment</li>
+            <li>المرسل بيتأكد إن حجم البيانات "In-flight" <strong>أقل من</strong> الـ rwnd</li>
+        </ul>
+        <div class="info-box success">
+            <div class="label">💡 ببساطة:</div>
+            <p>المستقبل بيقول للمرسل: "عندي <span class="term green">rwnd</span> بايت فاضيين — متبعتليش أكتر من كده!" وده بيضمن إن البفر <strong>مش هيفيض أبداً</strong>.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ===== القسم 6: Congestion Control ===== -->
+<section class="section visible" id="sec16">
+    <div class="section-header">
+        <div class="section-number pink">06</div>
+        <h2>التحكم في الازدحام <span class="en">TCP Congestion Control</span></h2>
+    </div>
+
+    <div class="card pink-accent">
+        <h3>🚦 إيه الفرق بين Flow Control و Congestion Control؟</h3>
+        <div class="grid-2">
+            <div class="mini-card">
+                <h4>🚰 Flow Control</h4>
+                <p>المستقبل بيقول "أنا بطيء، هدي"<br>المشكلة: <strong>المستقبل</strong> مش قادر يلحق<br>الحل: <span class="term green">rwnd</span></p>
+            </div>
+            <div class="mini-card">
+                <h4>🚦 Congestion Control</h4>
+                <p>الشبكة نفسها مزحومة<br>المشكلة: <strong>الراوترات</strong> مش قادرة تلحق<br>الحل: <span class="term pink">cwnd</span></p>
+            </div>
+        </div>
+        <ul style="margin-top:1rem">
+            <li><span class="term">Congestion</span> = "مصادر كتير بتبعت بيانات كتير بسرعة عالية — الشبكة مش قادرة تستحمل"</li>
+            <li>النتيجة: حزم بتضيع (Buffer Overflow في الراوترات) + تأخير كبير</li>
+            <li>TCP بيتعامل مع ده عن طريق <span class="term pink">cwnd</span> — Congestion Window</li>
+        </ul>
+    </div>
+
+    <div class="card blue-accent">
+        <h3>📈 AIMD — Additive Increase, Multiplicative Decrease</h3>
+        <p>TCP بيستخدم استراتيجية ذكية عشان يحدد أقصى سرعة ممكنة من غير ما يسبب ازدحام:</p>
+        <ul>
+            <li><span class="term green">Additive Increase</span>: بيزود الـ <span class="term">cwnd</span> بـ <strong>1 MSS</strong> كل <span class="term">RTT</span> — زيادة تدريجية 📈</li>
+            <li><span class="term pink">Multiplicative Decrease</span>: لما يحصل <strong>Loss</strong> (حزمة ضاعت)، بيقلل الـ <span class="term">cwnd</span> <strong>للنص</strong> 📉</li>
+            <li>ده بيعمل شكل <span class="term orange">Sawtooth</span> (سِنّة المنشار) — بيزود تدريجي وبينزل فجأة</li>
+        </ul>
+        <div class="info-box">
+            <div class="label">🔑 الفكرة:</div>
+            <p>TCP بيفضل "يجرب" يزود السرعة تدريجياً لحد ما يحصل Loss — ساعتها بيعرف إنه وصل لحد الشبكة فبينزل للنص ويبدأ يزود تاني. زي واحد بيدوس بنزين تدريجي لحد ما العربية تزحلق — فبينزل السرعة ويرجع يزود!</p>
+        </div>
+    </div>
+
+    <div class="card green-accent">
+        <h3>🚀 Slow Start — البداية البطيئة (اللي مش بطيئة!)</h3>
+        <ul>
+            <li>في <strong>أول الاتصال</strong>، الـ <span class="term">cwnd = 1 MSS</span></li>
+            <li>بيتضاعف <span class="term green">كل RTT</span> — يعني الزيادة <strong>أُسّية (Exponential)</strong> مش خطية!</li>
+            <li>اسمها "بطيئة" بس <strong>البداية بس بطيئة — بعد كده بتطير!</strong></li>
+            <li>بتفضل تتضاعف لحد ما يحصل أول Loss أو توصل لحد معين (<span class="term orange">ssthresh</span>)</li>
+            <li>1 → 2 → 4 → 8 → 16 → 32 MSS ...</li>
+        </ul>
+    </div>
+</section>
+
+<!-- ===== القسم 7: Throughput & Fairness ===== -->
+<section class="section visible" id="sec17">
+    <div class="section-header">
+        <div class="section-number red">07</div>
+        <h2>الـ Throughput والعدالة <span class="en">TCP Throughput & Fairness</span></h2>
+    </div>
+
+    <div class="card cyan-accent">
+        <h3>📊 حساب TCP Throughput</h3>
+        <ul>
+            <li>لو <span class="term">W</span> = حجم النافذة لما يحصل Loss</li>
+            <li>متوسط حجم النافذة = <span class="term">¾ W</span></li>
+            <li>متوسط الـ Throughput = <span class="term purple">3W / (4 × RTT)</span> bytes/sec</li>
+        </ul>
+        <div class="info-box">
+            <div class="label">📐 المعادلة:</div>
+            <p style="text-align:center;font-size:1.2rem;font-family:'JetBrains Mono',monospace;direction:ltr">
+                avg TCP throughput = <span style="color:var(--accent-cyan)">3W</span> / <span style="color:var(--accent-orange)">4RTT</span> bytes/sec
+            </p>
+        </div>
+    </div>
+
+    <div class="card purple-accent">
+        <h3>⚖️ TCP Fairness — العدالة</h3>
+        <ul>
+            <li><strong>الهدف:</strong> لو <span class="term">K</span> اتصالات TCP بيتشاركوا في لينك سرعته <span class="term">R</span>، كل واحد ياخد <span class="term green">R/K</span></li>
+            <li><strong>ليه TCP عادل؟</strong> بسبب AIMD — كل الاتصالات بتزود بنفس المقدار وبتنقص بنفس النسبة</li>
+            <li>مع الوقت كلهم بيقتربوا من <strong>خط العدالة</strong> (Equal Bandwidth Share)</li>
+        </ul>
+    </div>
+
+    <div class="card orange-accent">
+        <h3>⚠️ مشاكل العدالة</h3>
+        <div class="grid-2">
+            <div class="mini-card">
+                <h4>🎮 UDP vs Fairness</h4>
+                <p>تطبيقات الـ Multimedia بتستخدم UDP عشان <strong>متتقيدش</strong> بالـ Congestion Control — بتبعت بسرعة ثابتة وتتحمل الـ Loss. ده <strong>مش عادل</strong> مع TCP!</p>
+            </div>
+            <div class="mini-card">
+                <h4>🌐 Parallel TCP</h4>
+                <p>المتصفحات بتفتح <strong>كذا اتصال TCP</strong> في نفس الوقت. لو لينك فيه 9 اتصالات وتطبيق فتح 11 جديد، هياخد <span class="term">R/2</span> مش <span class="term">R/10</span>!</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="info-box success" style="margin-top:1.5rem">
+        <div class="label">🎓 خلاصة المحاضرة الثالثة</div>
+        <p>فهمنا إزاي TCP بيضمن التوصيل (Seq/ACK + Retransmission)، إزاي بيفتح ويقفل اتصال (3-Way Handshake + FIN)، وإزاي بيتحكم في سرعة الإرسال عشان ميغرقش المستقبل (Flow Control) ولا الشبكة (Congestion Control). المحاضرة الجاية هنتعلم Advanced Socket Programming!</p>
+    </div>
+</section>
+
+<!-- ========================================== -->
+<!-- ====== المحاضرة الرابعة ================= -->
+<!-- ========================================== -->
+<div id="lec4" style="padding:2rem 0;text-align:center;margin-bottom:1rem;border-top:2px solid rgba(16,185,129,0.3);margin-top:3rem">
+    <h2 style="font-size:1.8rem;background:linear-gradient(135deg,#10b981,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent">📙 المحاضرة الرابعة: Advanced Socket Programming</h2>
+    <p style="color:var(--text-muted)">Non-Blocking I/O, select(), Chat Server, HTTP Server, selectors</p>
+</div>
+
+<!-- sec18: مشكلة الـ Threads -->
+<section class="section visible" id="sec18">
+    <div class="section-header">
+        <div class="section-number blue">18</div>
+        <h2>مشكلة الـ Threads <span class="en">The Problem with Threads</span></h2>
+    </div>
+    <div class="card blue-accent">
+        <h3>🧵 ليه الـ Threads مش الحل المثالي؟</h3>
+        <p>السيرفرات اللي بتعمل <span class="term">Thread لكل كلاينت</span> بتشتغل كويس مع عدد قليل — بس بتقع مع الأعداد الكبيرة:</p>
+        <div class="grid-2">
+            <div class="mini-card">
+                <h4>🧠 Memory Overhead</h4>
+                <p>كل Thread بياخد ~<span class="term orange">8 MB</span> stack. يعني 1000 كلاينت = <strong>8 GB RAM</strong> بس للـ stacks!</p>
+            </div>
+            <div class="mini-card">
+                <h4>⚙️ Context Switching</h4>
+                <p>نظام التشغيل لازم يحفظ ويرجع حالة الـ CPU مع كل تبديل بين Threads — ده بياخد وقت كبير</p>
+            </div>
+        </div>
+        <div class="grid-2" style="margin-top:1rem">
+            <div class="mini-card">
+                <h4>🔒 Thread Safety</h4>
+                <p>البيانات المشتركة محتاجة <span class="term pink">Locks</span> — وده بيسبب مشاكل زي Race Conditions و Deadlocks</p>
+            </div>
+            <div class="mini-card">
+                <h4>✅ البديل</h4>
+                <p>نتعامل مع كلاينتات كتير في <span class="term green">Thread واحد</span> باستخدام Non-Blocking I/O و <span class="term green">select()</span></p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- sec19: Blocking vs Non-Blocking -->
+<section class="section visible" id="sec19">
+    <div class="section-header">
+        <div class="section-number purple">19</div>
+        <h2>Blocking vs Non-Blocking <span class="en">Socket Modes & select()</span></h2>
+    </div>
+    <div class="card purple-accent">
+        <h3>🔄 نوعين من سلوك الـ Socket</h3>
+        <table class="compare-table">
+            <thead><tr><th>Mode</th><th>السلوك</th><th>النتيجة</th></tr></thead>
+            <tbody>
+                <tr><td>Blocking (default)</td><td>recv()/accept() بتستنى لحد ما بيانات توصل</td><td>بسيط بس Thread واحد = كلاينت واحد</td></tr>
+                <tr><td>Non-Blocking</td><td>بترجع فوراً بـ BlockingIOError لو مفيش بيانات</td><td>Thread واحد يقدر يخدم كلاينتات كتير</td></tr>
+            </tbody>
+        </table>
+        <div class="code-block">
+            <div class="code-header"><span>Non-Blocking Socket</span><span><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></span></div>
+            <pre>sock.<span class="fn">setblocking</span>(<span class="num">False</span>)   <span class="cmt"># أو sock.settimeout(0.0)</span>
+
+<span class="cmt"># بدون select — busy waiting (مش كويس!):</span>
+<span class="kw">while</span> <span class="num">True</span>:
+    <span class="kw">try</span>:
+        data = sock.<span class="fn">recv</span>(<span class="num">1024</span>)
+    <span class="kw">except</span> BlockingIOError:
+        <span class="kw">pass</span>  <span class="cmt"># ← 100% CPU ولا فايدة!</span></pre>
+        </div>
+        <div class="info-box warn">
+            <div class="label">⚠️ Non-Blocking لوحده مش كافي!</div>
+            <p>الـ loop هيستهلك 100% CPU وهو مش بيعمل حاجة. محتاجين <span class="term green">select()</span> عشان الـ OS يقولنا <strong>إمتى</strong> في بيانات جاهزة.</p>
+        </div>
+    </div>
+
+    <div class="card green-accent">
+        <h3>🎯 إزاي select() بيشتغل؟</h3>
+        <p><span class="term green">select()</span> بيدي قائمة سوكتات لنظام التشغيل وبيقوله "صحيني لما أي واحد فيهم يكون جاهز":</p>
+        <div class="code-block">
+            <div class="code-header"><span>select() usage</span><span><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></span></div>
+            <pre><span class="kw">import</span> select
+
+readable, writable, exceptional = select.<span class="fn">select</span>(
+    read_list,    <span class="cmt"># سوكتات نراقبها للقراءة</span>
+    write_list,   <span class="cmt"># سوكتات نراقبها للكتابة</span>
+    error_list,   <span class="cmt"># سوكتات نراقبها للأخطاء</span>
+    timeout       <span class="cmt"># None = استنى للأبد</span>
+)</pre>
+        </div>
+        <ul>
+            <li><span class="term green">readable</span>: سوكتات فيها بيانات جاهزة — آمن نعمل recv() أو accept()</li>
+            <li><span class="term">writable</span>: سوكتات جاهزة للإرسال</li>
+            <li><span class="term orange">exceptional</span>: سوكتات حصل فيها مشكلة</li>
+        </ul>
+    </div>
+</section>
+
+<!-- sec20: Select Echo Server -->
+<section class="section visible" id="sec20">
+    <div class="section-header">
+        <div class="section-number cyan">20</div>
+        <h2>Select Echo Server <span class="en">Single-Threaded Server</span></h2>
+    </div>
+    <div class="card cyan-accent">
+        <h3>📡 Echo Server بـ select — Thread واحد بس!</h3>
+        <div class="code-block">
+            <div class="code-header"><span>select_echo_server.py</span><span><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></span></div>
+            <pre><span class="kw">import</span> socket, select
+
+<span class="kw">def</span> <span class="fn">run_select_server</span>(host=<span class="str">'0.0.0.0'</span>, port=<span class="num">65432</span>):
+    server = socket.<span class="fn">socket</span>(socket.AF_INET, socket.SOCK_STREAM)
+    server.<span class="fn">setsockopt</span>(socket.SOL_SOCKET, socket.SO_REUSEADDR, <span class="num">1</span>)
+    server.<span class="fn">bind</span>((host, port))
+    server.<span class="fn">listen</span>(<span class="num">5</span>)
+    server.<span class="fn">setblocking</span>(<span class="num">False</span>)
+
+    sockets_to_monitor = [server]  <span class="cmt"># نبدأ بالسوكت الرئيسي</span>
+
+    <span class="kw">while</span> <span class="num">True</span>:
+        readable, _, _ = select.<span class="fn">select</span>(
+            sockets_to_monitor, [], [])
+
+        <span class="kw">for</span> sock <span class="kw">in</span> readable:
+            <span class="kw">if</span> sock <span class="kw">is</span> server:        <span class="cmt"># اتصال جديد!</span>
+                client, addr = server.<span class="fn">accept</span>()
+                client.<span class="fn">setblocking</span>(<span class="num">False</span>)
+                sockets_to_monitor.<span class="fn">append</span>(client)
+            <span class="kw">else</span>:                      <span class="cmt"># بيانات من كلاينت</span>
+                data = sock.<span class="fn">recv</span>(<span class="num">1024</span>)
+                <span class="kw">if not</span> data:
+                    sock.<span class="fn">close</span>()
+                    sockets_to_monitor.<span class="fn">remove</span>(sock)
+                <span class="kw">else</span>:
+                    sock.<span class="fn">sendall</span>(data)  <span class="cmt"># echo!</span></pre>
+        </div>
+        <div class="info-box success">
+            <div class="label">💡 ليه ده بيـ Scale؟</div>
+            <p><span class="term">Thread واحد</span> بيخدم كل الكلاينتات — <span class="term green">~0% CPU</span> وهو فاضي — select بينام في الـ Kernel لحد ما يجي شغل. ممكن يتعامل مع <span class="term cyan">10,000+</span> اتصال!</p>
+        </div>
+    </div>
+</section>
+
+<!-- sec21: Chat Server -->
+<section class="section visible" id="sec21">
+    <div class="section-header">
+        <div class="section-number orange">21</div>
+        <h2>Chat Server بـ select <span class="en">Event-Driven Chat</span></h2>
+    </div>
+    <div class="card orange-accent">
+        <h3>💬 شات سيرفر بدون Threads!</h3>
+        <div class="code-block">
+            <div class="code-header"><span>select_chat_server.py</span><span><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></span></div>
+            <pre><span class="kw">import</span> socket, select
+
+<span class="kw">def</span> <span class="fn">broadcast</span>(msg, sender, all_socks):
+    <span class="kw">for</span> s <span class="kw">in</span> all_socks:
+        <span class="kw">if</span> s != sender <span class="kw">and</span> s.fileno() != -<span class="num">1</span>:
+            <span class="kw">try</span>: s.<span class="fn">send</span>(msg)
+            <span class="kw">except</span>: <span class="kw">pass</span>
+
+<span class="kw">def</span> <span class="fn">disconnect</span>(sock, inputs, clients):
+    inputs.<span class="fn">remove</span>(sock)
+    addr = clients.<span class="fn">pop</span>(sock, <span class="num">None</span>)
+    <span class="fn">broadcast</span>(<span class="str">f"[{addr}] left"</span>.<span class="fn">encode</span>(), sock, inputs)
+    sock.<span class="fn">close</span>()
+
+<span class="kw">def</span> <span class="fn">chat_server</span>(host=<span class="str">'0.0.0.0'</span>, port=<span class="num">5555</span>):
+    server = socket.<span class="fn">socket</span>(socket.AF_INET, socket.SOCK_STREAM)
+    server.<span class="fn">setsockopt</span>(socket.SOL_SOCKET, socket.SO_REUSEADDR, <span class="num">1</span>)
+    server.<span class="fn">bind</span>((host, port)); server.<span class="fn">listen</span>()
+    server.<span class="fn">setblocking</span>(<span class="num">False</span>)
+    clients = {}; inputs = [server]
+
+    <span class="kw">while</span> <span class="num">True</span>:
+        readable, _, exc = select.<span class="fn">select</span>(inputs, [], inputs)
+        <span class="kw">for</span> sock <span class="kw">in</span> readable:
+            <span class="kw">if</span> sock <span class="kw">is</span> server:
+                c, addr = server.<span class="fn">accept</span>()
+                c.<span class="fn">setblocking</span>(<span class="num">False</span>)
+                inputs.<span class="fn">append</span>(c); clients[c] = addr
+                <span class="fn">broadcast</span>(<span class="str">f"[{addr}] joined"</span>.<span class="fn">encode</span>(), c, inputs)
+            <span class="kw">else</span>:
+                <span class="kw">try</span>:
+                    data = sock.<span class="fn">recv</span>(<span class="num">1024</span>)
+                    <span class="kw">if not</span> data: <span class="fn">disconnect</span>(sock, inputs, clients)
+                    <span class="kw">else</span>: <span class="fn">broadcast</span>(
+                        <span class="str">f"[{clients[sock]}] {data.decode()}"</span>.<span class="fn">encode</span>(),
+                        sock, inputs)
+                <span class="kw">except</span>: <span class="fn">disconnect</span>(sock, inputs, clients)</pre>
+        </div>
+        <div class="info-box">
+            <div class="label">🔑 الفكرة:</div>
+            <p>بدل ما كل كلاينت ياخد Thread، كلهم في <span class="term">قائمة واحدة</span> — select بيقولنا مين بعت حاجة — نقرأ منه ونعمل broadcast للباقي. <strong>مفيش Locks أصلاً!</strong></p>
+        </div>
+    </div>
+</section>
+
+<!-- sec22: HTTP Server -->
+<section class="section visible" id="sec22">
+    <div class="section-header">
+        <div class="section-number pink">22</div>
+        <h2>HTTP Server من الصفر <span class="en">Building HTTP Server with Raw Sockets</span></h2>
+    </div>
+    <div class="card pink-accent">
+        <h3>🌐 HTTP = نص عادي فوق TCP!</h3>
+        <div class="grid-2">
+            <div class="mini-card">
+                <h4>📥 Request Format</h4>
+                <div class="code-block"><div class="code-header"><span>HTTP Request</span><span></span></div>
+                <pre><span class="fn">GET</span> /index.html <span class="str">HTTP/1.0</span>
+Host: localhost
+<span class="cmt">(سطر فاضي = نهاية الـ Headers)</span></pre></div>
+            </div>
+            <div class="mini-card">
+                <h4>📤 Response Format</h4>
+                <div class="code-block"><div class="code-header"><span>HTTP Response</span><span></span></div>
+                <pre><span class="str">HTTP/1.0</span> <span class="num">200</span> <span class="fn">OK</span>
+Content-Type: text/html
+Content-Length: <span class="num">15</span>
+<span class="cmt">(سطر فاضي)</span>
+<span class="str">&lt;h1&gt;Hello&lt;/h1&gt;</span></pre></div>
+            </div>
+        </div>
+    </div>
+    <div class="card green-accent">
+        <h3>🛡️ Request Parser + Security</h3>
+        <div class="code-block">
+            <div class="code-header"><span>http_handler.py</span><span><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></span></div>
+            <pre><span class="kw">import</span> os
+
+<span class="kw">def</span> <span class="fn">handle_request</span>(data):
+    lines = data.<span class="fn">split</span>(<span class="str">b'\r\n'</span>)
+    first = lines[<span class="num">0</span>].<span class="fn">decode</span>().<span class="fn">split</span>()
+    method, path = first[<span class="num">0</span>], first[<span class="num">1</span>]
+
+    <span class="kw">if</span> method != <span class="str">'GET'</span>: <span class="kw">return</span> <span class="fn">http_405</span>()
+
+    <span class="cmt"># أمان: منع ../../etc/passwd</span>
+    safe = os.path.<span class="fn">normpath</span>(os.path.<span class="fn">join</span>(BASE, path.<span class="fn">lstrip</span>(<span class="str">'/'</span>)))
+    <span class="kw">if not</span> safe.<span class="fn">startswith</span>(BASE): <span class="kw">return</span> <span class="fn">http_403</span>()
+
+    <span class="kw">if</span> os.path.<span class="fn">isdir</span>(safe):
+        safe = os.path.<span class="fn">join</span>(safe, <span class="str">'index.html'</span>)
+    <span class="kw">try</span>:
+        <span class="kw">with</span> <span class="fn">open</span>(safe, <span class="str">'rb'</span>) <span class="kw">as</span> f:
+            <span class="kw">return</span> <span class="fn">http_200</span>(f.<span class="fn">read</span>())
+    <span class="kw">except</span>: <span class="kw">return</span> <span class="fn">http_404</span>()</pre>
+        </div>
+    </div>
+</section>
+
+<!-- sec23: selectors Module -->
+<section class="section visible" id="sec23">
+    <div class="section-header">
+        <div class="section-number green">23</div>
+        <h2>selectors Module <span class="en">Modern I/O Multiplexing</span></h2>
+    </div>
+    <div class="card cyan-accent">
+        <h3>🔧 selectors = select المتطور</h3>
+        <p>Python 3.4+ فيه <span class="term green">selectors</span> — بيختار أحسن آلية للنظام تلقائياً:</p>
+        <table class="compare-table">
+            <thead><tr><th>الآلية</th><th>النظام</th><th>الأداء</th></tr></thead>
+            <tbody>
+                <tr><td>select</td><td>كل الأنظمة</td><td>O(n) — حد أقصى ~1024 FD</td></tr>
+                <tr><td>poll</td><td>Linux/macOS</td><td>O(n) — بدون حد</td></tr>
+                <tr><td>epoll / kqueue</td><td>Linux / macOS</td><td>O(1) — ملايين الاتصالات!</td></tr>
+            </tbody>
+        </table>
+        <div class="code-block">
+            <div class="code-header"><span>selectors_echo.py</span><span><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></span></div>
+            <pre><span class="kw">import</span> socket, selectors
+
+sel = selectors.<span class="fn">DefaultSelector</span>()
+
+<span class="kw">def</span> <span class="fn">accept</span>(sock, mask):
+    client, addr = sock.<span class="fn">accept</span>()
+    client.<span class="fn">setblocking</span>(<span class="num">False</span>)
+    sel.<span class="fn">register</span>(client, selectors.EVENT_READ, read)
+
+<span class="kw">def</span> <span class="fn">read</span>(conn, mask):
+    data = conn.<span class="fn">recv</span>(<span class="num">1024</span>)
+    <span class="kw">if not</span> data:
+        sel.<span class="fn">unregister</span>(conn); conn.<span class="fn">close</span>()
+    <span class="kw">else</span>:
+        conn.<span class="fn">sendall</span>(data)
+
+server = socket.<span class="fn">socket</span>(socket.AF_INET, socket.SOCK_STREAM)
+server.<span class="fn">bind</span>((<span class="str">'0.0.0.0'</span>, <span class="num">65432</span>)); server.<span class="fn">listen</span>()
+server.<span class="fn">setblocking</span>(<span class="num">False</span>)
+sel.<span class="fn">register</span>(server, selectors.EVENT_READ, accept)
+
+<span class="kw">while</span> <span class="num">True</span>:
+    events = sel.<span class="fn">select</span>()
+    <span class="kw">for</span> key, mask <span class="kw">in</span> events:
+        key.data(key.fileobj, mask)  <span class="cmt"># callback!</span></pre>
+        </div>
+        <div class="info-box success">
+            <div class="label">💡 من select لـ asyncio:</div>
+            <p>الـ <span class="term">Event Loop</span> اللي بنيناه بـ select هو <strong>نفس الفكرة</strong> اللي بيشتغل بيها asyncio و Node.js و Nginx! فهمك لـ select بيخلي كل الـ frameworks دي واضحة.</p>
+        </div>
+    </div>
+</section>
+
+<!-- sec24: مقارنة نهائية -->
+<section class="section visible" id="sec24">
+    <div class="section-header">
+        <div class="section-number red">24</div>
+        <h2>Threads vs Select <span class="en">Final Comparison & Key Takeaways</span></h2>
+    </div>
+    <div class="card blue-accent">
+        <h3>📊 مقارنة شاملة</h3>
+        <table class="compare-table">
+            <thead><tr><th>الجانب</th><th>Threaded Server</th><th>Select-Based Server</th></tr></thead>
+            <tbody>
+                <tr><td>Concurrency</td><td>Pre-emptive (OS)</td><td>Cooperative (أنت)</td></tr>
+                <tr><td>Memory/Connection</td><td>~8 MB (stack)</td><td>Socket FD + buffer بس</td></tr>
+                <tr><td>CPU Overhead</td><td>Context switching كتير</td><td>System call واحد</td></tr>
+                <tr><td>Scalability</td><td>~1,000 thread</td><td>10,000+ connection</td></tr>
+                <tr><td>Complexity</td><td>بسيط وخطي</td><td>State machine</td></tr>
+                <tr><td>Shared State</td><td>محتاج Locks</td><td>مفيش Locks!</td></tr>
+                <tr><td>Best For</td><td>CPU-bound</td><td>I/O-bound</td></tr>
+            </tbody>
+        </table>
+        <div class="info-box">
+            <div class="label">🔑 قاعدة عملية:</div>
+            <p>لو المشكلة <span class="term green">I/O</span> (شبكة، ملفات) → استخدم <strong>Event-driven</strong>. لو المشكلة <span class="term orange">CPU</span> (حسابات) → استخدم <strong>Threads/Processes</strong>.</p>
+        </div>
+    </div>
+    <div class="info-box success" style="margin-top:1.5rem">
+        <div class="label">🎓 خلاصة المحاضرة الرابعة</div>
+        <p>اتعلمنا ليه Threads مش الحل الأمثل دايماً، إزاي Non-Blocking Sockets + select() بتسمحلنا نخدم آلاف الكلاينتات بـ Thread واحد، بنينا Chat Server و HTTP Server من الصفر، واتعرفنا على selectors — الأساس اللي asyncio و Node.js بيشتغلوا بيه!</p>
+    </div>
+</section>
+
+</div><!-- container -->
+
+<div class="footer">
+    <p>NET 445 — Internet Programming | شرح شامل لكل المحاضرات</p>
+</div>
+
+<script>
+// Intersection Observer for scroll animations
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.section').forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
